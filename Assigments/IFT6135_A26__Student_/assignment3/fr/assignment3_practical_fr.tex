@@ -1,0 +1,330 @@
+\documentclass[12pt]{article}
+\usepackage[french]{babel}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{fancyhdr}
+\usepackage{graphicx}
+\usepackage{enumerate}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{subfigure}
+\usepackage{bm}
+\usepackage{url}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{todonotes}
+\usepackage{hyperref}
+
+\setlength{\parindent}{0cm}
+\addtolength{\oddsidemargin}{-2cm}
+\addtolength{\evensidemargin}{-2cm}
+\setlength{\textwidth}{17.78cm}
+\addtolength{\topmargin}{-2.25cm}
+\setlength{\textheight}{23.24cm}
+\addtolength{\parskip}{5mm}
+\pagestyle{fancy}
+
+%************
+%* COMMANDS *
+%************
+
+\input{../../math_commands.tex}
+
+\newif\ifexercise
+\exercisetrue
+%\exercisefalse
+
+\newif\ifsolution
+\solutiontrue
+%\solutionfalse
+
+\usepackage{booktabs}
+\usepackage[ruled,vlined]{algorithm2e}
+
+\usepackage{amsthm}
+\theoremstyle{definition}
+\newtheorem{exercise}{Question}%[chapter]
+\newtheorem{answer}{Réponse} % asterisk to remove ordering
+
+\newcommand{\Exercise}[1]{
+\ifexercise#1\fi
+}
+
+\definecolor{answer}{rgb}{0.00, 0.12, 0.60}
+\newcommand{\Answer}[1]{
+\ifsolution\color{answer}\begin{answer}#1\end{answer}\fi
+}
+
+\usepackage{enumitem}
+% babel-french: garder les listes standard (puces, espacement), pour enumitem.
+\frenchsetup{StandardLists=true}
+\newcommand{\staritem}{
+\addtocounter{enumi}{1}
+\item[$\phantom{x}^{*}$\theenumi]}
+\setlist[enumerate,1]{leftmargin=*, label=\arabic*.}
+
+\begin{document}
+
+
+\fancyhead{}
+\fancyfoot{}
+
+\fancyhead[L]{
+  \begin{tabular}[b]{l}
+    IFT6135-A2026  \\
+    Prof. : Aishwarya Agrawal \\
+  \end{tabular}
+}
+\fancyhead[R]{
+  \begin{tabular}[b]{r}
+    Devoir 3 - Partie pratique  \\
+    Autoencodeurs et modèles génératifs  \\
+  \end{tabular}
+}
+\fancyfoot[C]{- Ne pas distribuer -}
+
+\vspace{1cm}
+
+{\textbf{Date limite pour Q2 : 7 décembre 2026 à 23 h 00}}\\
+{\textbf{Date limite pour Q1 : 13 décembre 2026 à 23 h 00}}\\
+
+\vspace{-0.5cm}
+\underline{Consignes}%
+\renewcommand{\labelitemi}{\textbullet}
+
+\begin{itemize}
+\item \emph{Ce devoir est exigeant, commencez bien à l'avance!}
+\item \emph{Pour toutes les questions, montrez votre démarche.}
+\item \emph{La partie pratique comprend deux notebooks Google Colab, un par question (liens avant chaque question). Enregistrez une copie de chacun dans votre propre Drive avant de les modifier, et exécutez-les sur un GPU (Runtime $\rightarrow$ Change runtime type $\rightarrow$ T4 GPU).}
+\item \emph{\textbf{Les questions 1 et 2 ont des dates limites distinctes et des remises Gradescope distinctes.} Chaque question a ses propres sections de remise Code et Report. Assurez-vous de téléverser les bons fichiers dans les sections correspondantes sur Gradescope. Les détails de certains tests privés de l'autograder ne sont affichés qu'après la date limite.}
+
+\item \emph{La remise sur Gradescope se fait comme suit :}
+\begin{enumerate}[label=\textbf{(\alph*)}, leftmargin=*, topsep=0pt]
+
+\item \textbf{Question 1 -- Code.}
+Téléchargez votre notebook Q1 complété avec ses sorties
+(File $\rightarrow$ Download $\rightarrow$ Download .ipynb)
+et téléversez le \textbf{fichier .ipynb} dans la section de remise
+\textbf{Q1 Code} sur Gradescope.
+Votre solution sera corrigée automatiquement.
+Vous pouvez soumettre à nouveau autant de fois que vous le souhaitez avant la date limite de Q1.
+
+\item \textbf{Question 1 -- Rapport.}
+Téléversez votre rapport Q1 en format \textbf{PDF} dans la section de remise
+\textbf{Q1 Report} sur Gradescope.
+Associez les pages pertinentes aux questions correspondantes lorsque demandé.
+Incluez un lien vers votre notebook Colab Q1, partagé de sorte que toute personne disposant du lien puisse le consulter, avec ses sorties déjà générées.
+
+\item \textbf{Question 2 -- Code.}
+Téléchargez votre notebook Q2 complété avec ses sorties
+(File $\rightarrow$ Download $\rightarrow$ Download .ipynb)
+et téléversez le \textbf{fichier .ipynb} dans la section de remise
+\textbf{Q2 Code} sur Gradescope.
+L'autograder évalue Q2.1--Q2.2.
+Vous pouvez soumettre à nouveau autant de fois que vous le souhaitez avant la date limite de Q2.
+
+\item \textbf{Question 2 -- Rapport.}
+Téléversez vos réponses à Q2.3--Q2.7 en format \textbf{PDF} dans la section de remise
+\textbf{Q2 Report} sur Gradescope.
+Lors du téléversement, associez vos pages aux questions correspondantes
+(Q2.3, \dots, Q2.7), car les pages non associées pourraient ne pas être corrigées.
+Incluez un lien vers votre notebook Colab Q2, partagé de sorte que toute personne disposant du lien puisse le consulter, avec ses sorties déjà générées.
+
+\end{enumerate}
+
+\item \emph{\textbf{Important :} Q1 et Q2 ont des dates limites différentes. Remettez le code et le rapport de chaque question avant sa date limite respective. Un fichier téléversé dans la mauvaise section Gradescope ne constitue pas une remise valide.}
+
+\item \emph{Les TAs pour ce devoir sont \textbf{Aneri Muni} et \textbf{Djalil Chikhi}.}
+\end{itemize}
+\vspace{0.2cm}
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% UPDATED DIFFUSION MODEL Q1
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\href{https://colab.research.google.com/drive/1ZbUW7top0TGJ-SoY84GYC7dVbV4MHlcW?usp=sharing}{Lien vers le notebook de la question 1}
+
+\begin{exercise}[38] (\textbf{Modèles de diffusion})
+\Exercise{
+
+Dans cette tâche, vous allez implémenter et comparer le Denoising Diffusion Probabilistic Model (DDPM) et le Denoising Diffusion Implicit Model (DDIM) sur le jeu de données CIFAR-10. Les deux sont des modèles génératifs fondés sur un processus de diffusion, mais ils diffèrent dans leur façon de gérer la diffusion inverse : DDPM utilise un processus probabiliste et stochastique, tandis que DDIM utilise un processus déterministe et non markovien, ce qui peut permettre un échantillonnage plus rapide.
+
+\begin{enumerate}
+    \item \textbf{Implémentation de DDPM :}
+        \begin{enumerate} 
+       
+        \item (5 pts) Complétez la fonction \texttt{q\_sample} qui implémente l'échantillonnage à partir de la distribution $q(x_t | x_0)$ à l'aide de l'astuce de reparamétrisation (reparameterization trick). 
+        
+        \item (5 pts) Complétez la fonction \texttt{p\_sample} qui implémente l'échantillonnage à partir de la distribution $p(x_{t-1} | x_t)$ à l'aide de l'astuce de reparamétrisation.
+        
+        \item (2 pts) Complétez la fonction \texttt{p\_sample\_loop} qui utilise la fonction \texttt{p\_sample} et débruite itérativement un bruit complètement aléatoire de $t=T$ à $t=1$.
+        
+        \item (5 pts) Implémentez la fonction \texttt{p\_losses} qui génère du bruit aléatoire, utilise ce bruit pour obtenir un échantillon bruité, obtient la prédiction du bruit pour cet échantillon, puis retourne la \textbf{perte $L_1$ lissée} (smoothed $L_1$ loss) entre le bruit prédit et le vrai bruit.
+        
+        \item (1 pt) Enfin, implémentez l'échantillonnage aléatoire des pas de temps dans la fonction \texttt{t\_sample}.
+        
+        \end{enumerate}
+    
+    \item \textbf{Implémentation de DDIM :}
+    DDIM utilise le \emph{même} processus direct $q(x_t \mid x_0)$ et le \emph{même} réseau de prédiction du bruit entraîné $\epsilon_\theta$ que DDPM ; aucun nouveau code d'entraînement ou de processus direct n'est donc nécessaire (réutilisez \texttt{q\_sample}). DDIM ne change que la façon dont on \emph{échantillonne}. Comme son objectif d'entraînement ne dépend que des marginales $q(x_t \mid x_0)$, le processus inverse peut sauter des étapes : au lieu de parcourir les $T$ pas de temps, on choisit une sous-séquence croissante $\tau_1 < \tau_2 < \dots < \tau_S$ de $\{1, \dots, T\}$ avec $S \ll T$, et on passe directement de $x_{\tau_i}$ à $x_{\tau_{i-1}}$.
+
+    Une étape DDIM de $x_{\tau_i}$ à $x_{\tau_{i-1}}$ se calcule comme suit :
+    \begin{align*}
+        \hat{x}_0 &= \frac{x_{\tau_i} - \sqrt{1 - \bar{\alpha}_{\tau_i}}\, \epsilon_\theta(x_{\tau_i}, \tau_i)}{\sqrt{\bar{\alpha}_{\tau_i}}} \qquad \text{(image propre prédite, puis tronquée à } [-1, 1]\text{)} \\
+        \sigma_{\tau_i}(\eta) &= \eta \sqrt{\frac{1 - \bar{\alpha}_{\tau_{i-1}}}{1 - \bar{\alpha}_{\tau_i}}} \sqrt{1 - \frac{\bar{\alpha}_{\tau_i}}{\bar{\alpha}_{\tau_{i-1}}}} \\
+        x_{\tau_{i-1}} &= \sqrt{\bar{\alpha}_{\tau_{i-1}}}\, \hat{x}_0 + \sqrt{1 - \bar{\alpha}_{\tau_{i-1}} - \sigma_{\tau_i}^2}\; \epsilon_\theta(x_{\tau_i}, \tau_i) + \sigma_{\tau_i}\, z, \qquad z \sim \mathcal{N}(0, I)
+    \end{align*}
+    où $\bar{\alpha}_t$ est le produit cumulatif des $\alpha$ et $\epsilon_\theta(x_t, t)$ est le bruit prédit par le réseau. Pour la dernière étape vers $x_0$, on utilise $\bar{\alpha}_0 = 1$.
+
+    Le paramètre $\eta \ge 0$ contrôle la quantité de bruit ajoutée à chaque étape :
+    \begin{itemize}
+        \item $\eta = 0$ donne le \textbf{DDIM déterministe} : $\sigma_{\tau_i} = 0$, aucun bruit aléatoire n'est ajouté, et la mise à jour se simplifie en
+        \begin{align*}
+            x_{\tau_{i-1}} = \sqrt{\bar{\alpha}_{\tau_{i-1}}}\, \hat{x}_0 + \sqrt{1 - \bar{\alpha}_{\tau_{i-1}}}\; \epsilon_\theta(x_{\tau_i}, \tau_i),
+        \end{align*}
+        de sorte que le bruit initial $x_T$ détermine entièrement l'échantillon final.
+        \item $\eta = 1$ avec l'horaire complet ($S = T$, $\tau_i = i$) donne exactement le processus inverse de DDPM, puisqu'alors $\sigma_t^2 = \tilde{\beta}_t$.
+    \end{itemize}
+
+
+    \begin{enumerate}
+        \item (5 pts) Complétez la fonction \texttt{ddim\_sample}, qui effectue \emph{une} étape DDIM de $x_{\tau_i}$ à $x_{\tau_{i-1}}$ à l'aide des équations ci-dessus : calculez $\hat{x}_0$ (la troncature est fournie), $\sigma_{\tau_i}(\eta)$, le terme de direction $\sqrt{1 - \bar{\alpha}_{\tau_{i-1}} - \sigma_{\tau_i}^2}\,\epsilon_\theta$, et $x_{\tau_{i-1}}$ ; ajoutez le terme de bruit $\sigma_{\tau_i} z$ seulement lorsque $\eta > 0$. La récupération de $\bar{\alpha}_{\tau_i}$ et de $\bar{\alpha}_{\tau_{i-1}}$ (y compris le cas $\bar{\alpha}_0 = 1$) est déjà faite pour vous.
+
+        \item (5 pts) Complétez la fonction \texttt{ddim\_sample\_loop}, qui génère des échantillons en n'utilisant que $S$ = \texttt{timesteps} évaluations du réseau :
+        \begin{itemize}
+            \item Partez d'un bruit pur $x_T \sim \mathcal{N}(0, I)$, ou utilisez le \texttt{noise} fourni.
+            \item Construisez la sous-séquence comme $S$ indices de code régulièrement espacés de $0$ à $T-1$, c.-à-d.\ \texttt{np.linspace(0, T-1, S)} arrondi à des entiers. (Rappel : l'indice de code $k$ correspond au pas de temps $t = k+1$.)
+            \item Construisez la séquence correspondante des indices précédents en décalant celle-ci d'une position vers la droite et en plaçant $-1$ au début ; $-1$ signifie \og passer à $x_0$ \fg{} (où $\bar{\alpha}_0 = 1$).
+            \item Parcourez la sous-séquence du plus grand indice au plus petit, en appelant \texttt{ddim\_sample} à chaque étape, et retournez tous les échantillons intermédiaires empilés dans un tenseur de forme 
+            $(S, \text{batch\_size}, 3, 32, 32)$.
+        \end{itemize}
+
+    \end{enumerate}
+    
+    \item \textbf{Rapport et analyse}
+    \begin{enumerate} \item (3 pts) Présentez et comparez la qualité des échantillons générés par DDPM et DDIM. Quel modèle produit de meilleurs échantillons avec moins d'étapes? 
+    \item (3 pts) Discutez des avantages de l'échantillonnage déterministe dans DDIM. En quoi diffère-t-il de l'échantillonnage stochastique de DDPM? 
+    \item (2 pts) Commentez la vitesse du processus d'échantillonnage. À quel point DDIM est-il plus rapide que DDPM, et pourquoi? 
+    \item (2 pts) Discutez des situations où vous préféreriez DDPM à DDIM, ou l'inverse. \end{enumerate}
+\end{enumerate}
+
+}
+\end{exercise}
+
+
+% IFT6135-A2026 Devoir 3, partie pratique, question 2 : sept parties (Q2.1 à Q2.7), 50 points.
+% Lien vers IFT6135_A2026_HW3_Q2_7Questions_Student_FR.ipynb (vérifié le 15 novembre 2026).
+\href{https://colab.research.google.com/drive/10hxRlon0j0dNW5W2K-W13n9GEFkWVHlh?usp=sharing}{Lien vers le notebook de la question 2}
+
+\begingroup\sloppy
+\begin{exercise}[50] (\textbf{Comparer un VAE et un GAN sur Fashion-MNIST})
+\Exercise{
+Vous allez implémenter les éléments clés d'un autoencodeur variationnel (VAE) et d'un réseau antagoniste génératif (GAN), entraîner les deux modèles sur Fashion-MNIST, puis comparer leurs échantillons et leurs espaces latents. Les architectures, les boucles d'entraînement, les métriques et les figures sont fournies dans le notebook : vous écrivez seulement cinq fonctions.
+
+\paragraph{Ce qu'il faut remettre.}
+\begin{itemize}
+\item \textbf{Le notebook} (Q2.1 et Q2.2, 22 pts) : votre notebook complété, avec toutes ses sorties, après une exécution complète en mode \texttt{"FULL"} dans une nouvelle session. Sa dernière cellule doit afficher \texttt{valid\_for\_grading:~True}. Vos cinq fonctions sont évaluées par des tests cachés. Déposez-le avec votre notebook de la question 1, dans la même remise Gradescope (voir les consignes en page 1).
+\item \textbf{Un rapport PDF} (Q2.3 à Q2.7, 28 pts) : répondez à chaque point \textbf{Rapport} ci-dessous. Citez les numéros de figures et de tableaux affichés par le notebook (par exemple \og Fig.~4, ligne~2, colonne~3\fg{}). Décrivez ce que vous observez : on ne s'attend pas à ce qu'un des deux modèles l'emporte sur tous les critères.
+\end{itemize}
+
+\paragraph{Marche à suivre.}
+\begin{enumerate}
+\item Ouvrez le notebook dans Colab avec un GPU (\emph{Exécution $\rightarrow$ Modifier le type d'exécution $\rightarrow$ GPU T4}). Les cellules fournies sont repliées : exécutez-les sans les modifier, car le notebook enregistre une empreinte (hash) du code fourni.
+\item Implémentez les cinq fonctions dans les deux cellules marquées \texttt{ÉCRIVEZ VOTRE CODE ICI}, puis exécutez \texttt{public\_tests()} jusqu'à ce que les tests passent.
+\item Si vous le souhaitez, mettez \texttt{q2\_mode = "SMOKE"} pour vérifier en quelques minutes que toutes les cellules s'exécutent. Remettez ensuite \texttt{q2\_mode = "FULL"} et exécutez tout le notebook dans une nouvelle session. L'entraînement des quatre modèles prend environ une heure de GPU. Les modèles entraînés sont gardés en cache dans \texttt{q2\_out\_dir} ; la cellule \emph{Paramètres d'exécution} explique comment les enregistrer sur Google Drive pour qu'ils survivent à une réinitialisation de Colab.
+\item Rédigez le rapport à partir des figures et des tableaux.
+\end{enumerate}
+
+\paragraph{Notation.}
+Les images sont en niveaux de gris, de taille $28\times 28$, entourées d'une bordure pour passer à $32\times32$, et ramenées dans $[-1,1]$. $B$ est la taille du lot (batch), $d_z=64$ la dimension latente et $P=32\times32=1024$ le nombre de pixels d'une image. Pour une image $x_i$, l'encodeur du VAE renvoie une moyenne $\mu_i\in\mathbb{R}^{d_z}$ et une log-variance $\ell_i=\log\sigma_i^2\in\mathbb{R}^{d_z}$, et le décodeur renvoie une reconstruction $\hat x_i$. $G(z)$ est la sortie du générateur et $D(x)$ le logit brut du discriminateur. $\operatorname{BCE}(s,y)$ est l'entropie croisée binaire calculée à partir des logits $s$, avec la cible $y$, moyennée sur le lot. Les deux modèles sont non conditionnels : les étiquettes de classe servent uniquement au classifieur d'évaluation fourni.
+
+% enumitem (chargé dans le préambule) impose ses propres étiquettes : on les donne ici.
+\begin{enumerate}[label=\textbf{Q2.\arabic*}, leftmargin=*]
+\item \textbf{Reparamétrisation et perte du VAE (10 pts, notebook).}
+\begin{enumerate}
+\item \texttt{reparameterize(mu, logvar)} (4 pts). Renvoyez
+\[
+z=\mu+\exp(\ell/2)\odot\epsilon,\qquad \epsilon\sim\mathcal N(0,I_{d_z}),
+\]
+où $\odot$ est le produit élément par élément. Tirez $\epsilon$ avec \texttt{torch.randn\_like} : le hasard est alors isolé dans $\epsilon$, et les gradients peuvent remonter jusqu'à $\mu$ et $\ell$.
+\item \texttt{vae\_loss\_terms(recon, x, mu, logvar)} (6 pts). Renvoyez les deux tenseurs scalaires
+\[
+\mathcal L_{\mathrm{rec}}=\frac{1}{BP}\sum_{i=1}^B\sum_{p=1}^{P}\left(x_{i,p}-\hat{x}_{i,p}\right)^2,
+\qquad
+\mathcal L_{\mathrm{KL}}=-\frac{1}{2Bd_z}\sum_{i=1}^B\sum_{j=1}^{d_z}\left(1+\ell_{ij}-\mu_{ij}^2-e^{\ell_{ij}}\right).
+\]
+$\mathcal L_{\mathrm{rec}}$ est l'erreur quadratique moyenne sur tous les pixels de toutes les images du lot. $\mathcal L_{\mathrm{KL}}$ est la divergence $D_{\mathrm{KL}}\big(q(z\mid x_i)\,\|\,\mathcal N(0,I)\big)$, moyennée sur le lot puis divisée par $d_z$. La boucle d'entraînement fournie minimise $\mathcal L_{\mathrm{rec}}+\beta\,\mathcal L_{\mathrm{KL}}$.
+\end{enumerate}
+
+\item \textbf{Pertes du GAN et étape d'entraînement (12 pts, notebook).}
+\begin{enumerate}
+\item \texttt{gan\_discriminator\_loss(real\_logits, fake\_logits)} (3 pts). Renvoyez
+\[
+\mathcal L_D=\operatorname{BCE}\big(D(x),1\big)+\operatorname{BCE}\big(D(G(z)),0\big).
+\]
+Le discriminateur apprend à donner la cible 1 aux images réelles et 0 aux images générées.
+\item \texttt{gan\_generator\_loss(fake\_logits)} (3 pts). Renvoyez la perte non saturante
+\[
+\mathcal L_G=\operatorname{BCE}\big(D(G(z)),1\big).
+\]
+Le générateur cherche à faire classer ses images comme réelles.
+\item \texttt{gan\_train\_step(...)} (6 pts). Effectuez une étape d'entraînement sur un lot $x$ d'images réelles, dans cet ordre :
+\begin{itemize}
+\item[(i)] Répétez \texttt{d\_steps} fois : remettez à zéro les gradients de $D$, tirez un nouveau bruit $z\sim\mathcal N(0,I)$ de forme $[B,d_z]$ sur le même appareil (device) que $x$, générez des images \emph{détachées} de $G$, calculez $\mathcal L_D$, rétropropagez et mettez $D$ à jour.
+\item[(ii)] Puis, une seule fois : remettez à zéro les gradients de $G$, tirez un nouveau bruit, calculez $\mathcal L_G$ de sorte que les gradients traversent $D$ jusqu'à $G$, rétropropagez et mettez à jour $G$ seulement (les paramètres de $D$ ne doivent pas changer).
+\item[(iii)] Renvoyez la dernière valeur de $\mathcal L_D$ et celle de $\mathcal L_G$, sous forme de nombres Python (\texttt{float}), avec les clés \texttt{d\_loss} et \texttt{g\_loss}.
+\end{itemize}
+\end{enumerate}
+
+\item \textbf{Entraîner et comparer les deux modèles (10 pts, rapport).}
+Le notebook entraîne un VAE avec $\beta=0{,}01$ et un GAN avec \texttt{d\_steps=1} pendant 60 époques chacun, puis affiche leurs courbes d'entraînement (Fig.~2) et 36 échantillons de chaque modèle (Fig.~3 et~4). Les échantillons du GAN proviennent d'une moyenne mobile exponentielle (EMA) des poids du générateur ; la Fig.~2 montre les pertes du générateur en cours d'entraînement.
+
+\textbf{Rapport :}
+\begin{itemize}
+\item Quel modèle produit les échantillons qui ressemblent le plus à des vêtements reconnaissables? Appuyez-vous sur des images précises.
+\item Repérez un défaut dans les échantillons du VAE et un dans ceux du GAN (donnez la ligne et la colonne), et décrivez chacun.
+\item Expliquez pourquoi les courbes de perte du GAN, à elles seules, ne permettent pas de savoir si les images générées sont bonnes.
+\end{itemize}
+
+\item \textbf{Reconstruction et interpolation latente (6 pts, rapport).}
+La Fig.~5 montre des images de test à côté de leurs reconstructions par le VAE, $\mathrm{decode}(\mu(x))$. La Fig.~6 décode 9 points régulièrement espacés entre les encodages de deux images de test de classes différentes. Un GAN n'a pas d'encodeur : la Fig.~7 interpole donc entre deux vecteurs latents tirés au hasard.
+
+\textbf{Rapport :}
+\begin{itemize}
+\item Qu'est-ce que les reconstructions du VAE conservent, et qu'est-ce qu'elles perdent? Appuyez-vous sur l'erreur de reconstruction (MSE) sur le jeu de test affichée par le notebook.
+\item Comparez les deux interpolations : les images changent-elles progressivement, et les images intermédiaires sont-elles des vêtements plausibles?
+\end{itemize}
+
+\item \textbf{Fidélité et diversité (6 pts, rapport).}
+Un classifieur entraîné sur de vraies images calcule les caractéristiques (features) de 256 images par source. Le tableau~2 donne \texttt{mmd2} (écart entre les caractéristiques de la source et celles de vraies images de test ; plus c'est bas, plus la source ressemble aux vraies données), \texttt{diversity} (distance moyenne entre les caractéristiques de deux images de la source) et \texttt{class\_confident\_frac} (proportion des images classées avec une probabilité d'au moins $0{,}8$). En plus du VAE et du GAN, il contient quatre lignes de référence : \emph{Réel vs réel}, \emph{Copies d'entraînement} (des images d'entraînement recopiées telles quelles), \emph{Réel flouté} et \emph{Bruit de pixels}. La Fig.~8 montre les histogrammes des classes prédites.
+
+\textbf{Rapport :}
+\begin{itemize}
+\item Comparez le VAE et le GAN à la ligne \emph{Réel vs réel} sur les trois colonnes, puis avec la Fig.~8. Quel modèle est le plus proche des vraies données en fidélité, et lequel en diversité?
+\item Donnez une limite de ces métriques pour juger de la qualité des images, en vous appuyant sur une des lignes de référence.
+\end{itemize}
+
+\item \textbf{Régularisation du VAE (3 pts, rapport).}
+Le notebook entraîne un second VAE avec $\beta=1$ (Fig.~9, tableau~3). Une dimension latente $j$ est dite \emph{active} quand $\operatorname{Var}_x[\mu_j(x)]>0{,}01$ sur des images de validation. Comme $\mathcal L_{\mathrm{rec}}$ est une moyenne sur $P$ pixels et $\mathcal L_{\mathrm{KL}}$ une moyenne sur $d_z$ dimensions, $\beta=1$ correspond ici à un poids élevé sur la KL, et non à l'objectif habituel du VAE.
+
+\textbf{Rapport :}
+\begin{itemize}
+\item Comparez $\beta=0{,}01$ et $\beta=1$ selon l'erreur de reconstruction sur le test, la KL par dimension, le nombre de dimensions actives et les échantillons (Fig.~3 et Fig.~9).
+\item Y a-t-il des signes d'effondrement du postérieur (\emph{posterior collapse})? Justifiez avec des valeurs du tableau~3.
+\end{itemize}
+
+\item \textbf{Mises à jour du discriminateur du GAN (3 pts, rapport).}
+Le notebook entraîne un second GAN avec \texttt{d\_steps=3} : trois mises à jour du discriminateur pour chaque mise à jour du générateur (Fig.~10, tableau~4).
+
+\textbf{Rapport :}
+\begin{itemize}
+\item Comparez \texttt{d\_steps=1} et \texttt{d\_steps=3} : temps d'entraînement, pertes finales, échantillons (Fig.~4 et Fig.~10) et diversité.
+\item Les résultats suggèrent-ils une domination du discriminateur, un effondrement de modes (\emph{mode collapse}), les deux, ou ni l'un ni l'autre? Justifiez, et expliquez pourquoi ces deux phénomènes sont différents.
+\end{itemize}
+\end{enumerate}
+}
+\end{exercise}
+\endgroup
+
+
+
+\end{document}

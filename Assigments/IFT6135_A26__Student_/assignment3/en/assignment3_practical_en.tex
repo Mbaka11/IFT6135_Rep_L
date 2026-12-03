@@ -1,0 +1,337 @@
+\documentclass[12pt]{article}
+\usepackage[english]{babel}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{fancyhdr}
+\usepackage{graphicx}
+\usepackage{enumerate}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{subfigure}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{bm}
+\usepackage{url}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{todonotes}
+\usepackage{hyperref}
+
+\setlength{\parindent}{0cm}
+\addtolength{\oddsidemargin}{-2cm}
+\addtolength{\evensidemargin}{-2cm}
+\setlength{\textwidth}{17.78cm}
+\addtolength{\topmargin}{-2.25cm}
+\setlength{\textheight}{23.24cm}
+\addtolength{\parskip}{5mm}
+\pagestyle{fancy}
+
+%************
+%* COMMANDS *
+%************
+
+\input{../../math_commands.tex}
+
+\newif\ifexercise
+\exercisetrue
+%\exercisefalse
+
+\newif\ifsolution
+\solutiontrue
+%\solutionfalse
+
+\usepackage{booktabs}
+\usepackage[ruled,vlined]{algorithm2e}
+
+\usepackage{amsthm}
+\theoremstyle{definition}
+\newtheorem{exercise}{Question}%[chapter]
+\newtheorem{answer}{Answer} % asterisk to remove ordering
+
+\newcommand{\Exercise}[1]{
+\ifexercise#1\fi
+}
+
+\definecolor{answer}{rgb}{0.00, 0.12, 0.60}
+\newcommand{\Answer}[1]{
+\ifsolution\color{answer}\begin{answer}#1\end{answer}\fi
+}
+
+\newif\ifexercise
+\exercisetrue
+%\exercisefalse
+
+\newif\ifsolution
+\solutiontrue
+%\solutionfalse
+
+\usepackage{enumitem}
+\newcommand{\staritem}{
+\addtocounter{enumi}{1}
+\item[$\phantom{x}^{*}$\theenumi]}
+\setlist[enumerate,1]{leftmargin=*, label=\arabic*.}
+
+\begin{document}
+
+
+\fancyhead{}
+\fancyfoot{}
+
+\fancyhead[L]{
+  \begin{tabular}[b]{l}
+    IFT6135-A2026  \\
+    Prof: Aishwarya Agrawal \\
+  \end{tabular}
+}
+\fancyhead[R]{
+  \begin{tabular}[b]{r}
+    Assignment 3 - Programming  \\
+    Autoencoders and Generative Models  \\
+  \end{tabular}
+}
+\fancyfoot[C]{- Do not distribute -}
+
+\vspace{1cm}
+
+% \shorthandoff{:}
+{\textbf{Due Date: For Q2. December 7th, 2026 at 11:00 pm}}\\
+{\textbf{Due Date: For Q1. December 13th, 2026 at 11:00 pm}}\\
+
+\vspace{-0.5cm}
+\underline{Instructions}%
+\renewcommand{\labelitemi}{\textbullet}
+
+\renewcommand{\labelitemi}{\textbullet}
+
+\begin{itemize}
+\item \emph{This assignment is intensive, start well ahead of time!}
+\item \emph{For all questions, show your work.}
+\item \emph{The practical part has two Google Colab notebooks, one per question (links before each question). Save a copy of each in your own Drive before editing, and run it on a GPU (Runtime $\rightarrow$ Change runtime type $\rightarrow$ T4 GPU).}
+\item \emph{\textbf{Questions 1 and 2 have separate deadlines and separate Gradescope submissions.} Each question has its own Code and Report submission sections. Make sure to upload the correct files to the corresponding sections on Gradescope.}
+
+\item \emph{You submit on Gradescope as follows:}
+\begin{enumerate}[label=\textbf{(\alph*)}, leftmargin=*, topsep=0pt]
+
+\item \textbf{Question 1 -- Code.}
+Download your completed Q1 notebook with its outputs
+(File $\rightarrow$ Download $\rightarrow$ Download .ipynb)
+and upload the \textbf{.ipynb file} to the
+\textbf{Q1 Code} submission section on Gradescope.
+Your solution will be graded automatically.
+You can resubmit as many times as you want before the Q1 deadline.
+
+\item \textbf{Question 1 -- Report.}
+Upload your Q1 report as a \textbf{PDF} to the
+\textbf{Q1 Report} submission section on Gradescope.
+Assign the relevant pages to the corresponding questions when prompted.
+Include a link to your Q1 Colab notebook, shared so that anyone with the link can view it, with its outputs already generated.
+
+\item \textbf{Question 2 -- Code.}
+Download your completed Q2 notebook with its outputs
+(File $\rightarrow$ Download $\rightarrow$ Download .ipynb)
+and upload the \textbf{.ipynb file} to the
+\textbf{Q2 Code} submission section on Gradescope.
+The autograder evaluates Q2.1--Q2.2.
+You can resubmit as many times as you want before the Q2 deadline.
+
+\item \textbf{Question 2 -- Report.}
+Upload your answers to Q2.3--Q2.7 as a \textbf{PDF} to the
+\textbf{Q2 Report} submission section on Gradescope.
+When uploading, assign your pages to the corresponding questions
+(Q2.3, \dots, Q2.7), since unassigned pages may not be graded.
+Include a link to your Q2 Colab notebook, shared so that anyone with the link can view it, with its outputs already generated.
+
+\end{enumerate}
+
+\item \emph{\textbf{Important:} Q1 and Q2 have different deadlines. Submit both the code and report for each question before its respective deadline. Uploading a file to the wrong Gradescope section does not count as a valid submission.}
+
+\item \emph{TAs for this assignment are \textbf{Aneri Muni} and \textbf{Djalil Chikhi}.}
+\end{itemize}
+\vspace{0.2cm}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% UPDATED DIFFUSION MODEL Q1
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\href{https://colab.research.google.com/drive/1ZbUW7top0TGJ-SoY84GYC7dVbV4MHlcW?usp=sharing}{Link to the notebook for Question 1}
+
+\begin{exercise}[38] (\textbf{Diffusion Models})
+\Exercise{
+
+In this task, you will implement and compare the Denoising Diffusion Probabilistic Model (DDPM) and Denoising Diffusion Implicit Model (DDIM) on the CIFAR-10 dataset. Both models are generative models based on a diffusion process, but they differ in how they handle the reverse diffusion: DDPM uses a probabilistic, stochastic process, while DDIM uses a deterministic, non-Markovian process, which can lead to faster sampling.
+
+\begin{enumerate}
+    \item \textbf{DDPM Implementation:}
+        \begin{enumerate} 
+       
+        \item (5 pts) Complete the \texttt{q\_sample} function that implements sampling from the distribution $q(x_t | x_0)$ using the reparameterization trick. 
+        
+        \item (5 pts) Complete the \texttt{p\_sample} function that implements sampling from the distribution $p(x_{t-1} | x_t)$ using the reparameterization trick.
+        
+        \item (2 pts) Complete the \texttt{p\_sample\_loop} function that uses \texttt{p\_sample} function and iteratively denoises completely random noise from $t=T$ to $t=1$.
+        
+        \item (5 pts) Implement the \texttt{p\_losses} function that generates some random noise, uses this random noise to get a noisy sample, gets its noise prediction, and then returns the \textbf{smoothed $L_1$ loss} between the predicted and true noise.
+        
+        \item (1 pt) Finally, implement the random sampling of time-steps in the function \texttt{t\_sample}.
+        
+        \end{enumerate}
+    
+    \item \textbf{DDIM Implementation:}
+    DDIM uses the \emph{same} forward process $q(x_t \mid x_0)$ and the \emph{same} trained noise-prediction network $\epsilon_\theta$ as DDPM, so no new training or forward-process code is needed (reuse \texttt{q\_sample}). DDIM only changes how we \emph{sample}. Because its training objective depends only on the marginals $q(x_t \mid x_0)$, the reverse process can skip steps: instead of visiting all $T$ timesteps, we pick an increasing subsequence $\tau_1 < \tau_2 < \dots < \tau_S$ of $\{1, \dots, T\}$ with $S \ll T$, and step directly from $x_{\tau_i}$ to $x_{\tau_{i-1}}$.
+
+    One DDIM step from $x_{\tau_i}$ to $x_{\tau_{i-1}}$ is computed as follows:
+    \begin{align*}
+        \hat{x}_0 &= \frac{x_{\tau_i} - \sqrt{1 - \bar{\alpha}_{\tau_i}}\, \epsilon_\theta(x_{\tau_i}, \tau_i)}{\sqrt{\bar{\alpha}_{\tau_i}}} \qquad \text{(predicted clean image, then clipped to } [-1, 1]\text{)} \\
+        \sigma_{\tau_i}(\eta) &= \eta \sqrt{\frac{1 - \bar{\alpha}_{\tau_{i-1}}}{1 - \bar{\alpha}_{\tau_i}}} \sqrt{1 - \frac{\bar{\alpha}_{\tau_i}}{\bar{\alpha}_{\tau_{i-1}}}} \\
+        x_{\tau_{i-1}} &= \sqrt{\bar{\alpha}_{\tau_{i-1}}}\, \hat{x}_0 + \sqrt{1 - \bar{\alpha}_{\tau_{i-1}} - \sigma_{\tau_i}^2}\; \epsilon_\theta(x_{\tau_i}, \tau_i) + \sigma_{\tau_i}\, z, \qquad z \sim \mathcal{N}(0, I)
+    \end{align*}
+    where $\bar{\alpha}_t$ is the cumulative product of the $\alpha$'s and $\epsilon_\theta(x_t, t)$ is the noise predicted by the network. For the final step to $x_0$ we use $\bar{\alpha}_0 = 1$.
+
+    The parameter $\eta \ge 0$ controls how much noise is added at each step:
+    \begin{itemize}
+        \item $\eta = 0$ gives \textbf{deterministic DDIM}: $\sigma_{\tau_i} = 0$, no random noise is added, and the update simplifies to
+        \begin{align*}
+            x_{\tau_{i-1}} = \sqrt{\bar{\alpha}_{\tau_{i-1}}}\, \hat{x}_0 + \sqrt{1 - \bar{\alpha}_{\tau_{i-1}}}\; \epsilon_\theta(x_{\tau_i}, \tau_i),
+        \end{align*}
+        so the starting noise $x_T$ fully determines the final sample.
+        \item $\eta = 1$ with the full schedule ($S = T$, $\tau_i = i$) gives exactly the DDPM reverse process, since then $\sigma_t^2 = \tilde{\beta}_t$.
+    \end{itemize}
+
+
+    \begin{enumerate}
+        \item (5 pts) Complete the \texttt{ddim\_sample} function, which performs \emph{one} DDIM step from $x_{\tau_i}$ to $x_{\tau_{i-1}}$ using the equations above: compute $\hat{x}_0$ (the clipping is provided), $\sigma_{\tau_i}(\eta)$, the direction term $\sqrt{1 - \bar{\alpha}_{\tau_{i-1}} - \sigma_{\tau_i}^2}\,\epsilon_\theta$, and $x_{\tau_{i-1}}$; add the noise term $\sigma_{\tau_i} z$ only when $\eta > 0$. Retrieving $\bar{\alpha}_{\tau_i}$ and $\bar{\alpha}_{\tau_{i-1}}$ (including the $\bar{\alpha}_0 = 1$ case) is already done for you.
+
+        \item (5 pts) Complete the \texttt{ddim\_sample\_loop} function, which generates samples using only $S$ = \texttt{timesteps} network evaluations:
+        \begin{itemize}
+            \item Start from pure noise $x_T \sim \mathcal{N}(0, I)$, or use the provided \texttt{noise}.
+            \item Build the subsequence as $S$ evenly spaced code indices from $0$ to $T-1$, i.e.\ \texttt{np.linspace(0, T-1, S)} rounded to integers. (Recall that code index $k$ corresponds to timestep $t = k+1$.)
+            \item Build the matching sequence of previous indices by shifting this one right by one position and putting $-1$ in front; $-1$ means ``step to $x_0$'' (where $\bar{\alpha}_0 = 1$).
+            \item Loop over the subsequence from the largest index to the smallest, calling \texttt{ddim\_sample} at each step, and return all intermediate samples stacked into a shape 
+            $(S, \text{batch\_size}, 3, 32, 32)$.
+        \end{itemize}
+
+    \end{enumerate}
+    
+    \item \textbf{Report and Analysis}
+    \begin{enumerate} \item (3 pts) Provide and compare the quality of samples generated by DDPM and DDIM. Which model produces better samples with fewer steps? 
+    \item (3 pts) Discuss the advantages of deterministic sampling in DDIM. How does it differ from the stochastic sampling in DDPM? 
+    \item (2 pts) Comment on the speed of the sampling process. How much faster is DDIM compared to DDPM, and why? 
+    \item (2 pts) Discuss situations where you would prefer DDPM over DDIM or vice versa. \end{enumerate}
+\end{enumerate}
+
+}
+\end{exercise}
+
+
+% IFT6135-A2026 HW3 Practical, Question 2: seven parts (Q2.1 to Q2.7), 50 points.
+\href{https://colab.research.google.com/drive/1Qy9UBw3p3Zsn8LjyZ7XBZQ_OQpAvpE3U?usp=sharing}{Link to the notebook for Question 2}
+
+\begingroup\sloppy
+\begin{exercise}[50] (\textbf{Comparing VAEs and GANs on Fashion-MNIST})
+\Exercise{
+You will implement the key parts of a variational autoencoder (VAE) and a generative adversarial network (GAN), train both on Fashion-MNIST, and compare their samples and latent spaces. The network architectures, training loops, metrics and plots are provided in the notebook; you only write five functions.
+
+\paragraph{What to submit.}
+\begin{itemize}
+\item \textbf{The notebook} (Q2.1 and Q2.2, 22 pts): your completed notebook with all its outputs, after a complete run in \texttt{"FULL"} mode from a fresh session. Its last cell must print \texttt{valid\_for\_grading: True}. Your five functions are graded with hidden tests. Upload it together with your Question 1 notebook, in the same Gradescope submission (see the instructions on page 1).
+\item \textbf{A PDF report} (Q2.3 to Q2.7, 28 pts): answer every \textbf{Report} bullet below. Cite the figure and table numbers printed by the notebook (for example, ``Fig.~4, row~2, column~3''). Describe what you observe; neither model is expected to win on every measure.
+\end{itemize}
+
+\paragraph{How to proceed.}
+\begin{enumerate}
+\item Open the notebook in Colab with a GPU (\emph{Runtime $>$ Change runtime type $>$ T4 GPU}). Provided cells are collapsed; run them but do not edit them, since the notebook records a hash of the provided code.
+\item Implement the five functions in the two cells marked \texttt{WRITE CODE HERE} and run \texttt{public\_tests()} until it passes.
+\item Optionally set \texttt{q2\_mode = "SMOKE"} to check in a few minutes that every cell runs. Then set \texttt{q2\_mode = "FULL"} and run the whole notebook from a fresh session. Training the four models takes roughly an hour of GPU time. Trained models are cached in \texttt{q2\_out\_dir}; the \emph{Run settings} cell shows how to save them to Google Drive so that they survive a Colab reset.
+\item Write the report from the figures and tables.
+\end{enumerate}
+
+\paragraph{Notation.}
+Images are $28\times 28$ grayscale, padded to $32\times32$ and scaled to $[-1,1]$. $B$ is the batch size, $d_z=64$ the latent dimension and $P=32\times32=1024$ the number of pixels per image. For an image $x_i$, the VAE encoder outputs a mean $\mu_i\in\mathbb{R}^{d_z}$ and a log-variance $\ell_i=\log\sigma_i^2\in\mathbb{R}^{d_z}$, and the decoder outputs a reconstruction $\hat x_i$. $G(z)$ is the generator output and $D(x)$ the discriminator's raw logit. $\operatorname{BCE}(s,y)$ is binary cross-entropy with logits against target $y$, averaged over the batch. Both models are unconditional: class labels are only used by the provided evaluation classifier.
+
+{% enumitem's \setlist in the preamble overrides \labelenumi, so set the Q2.x labels here.
+\begin{enumerate}[label=\textbf{Q2.\arabic*}, leftmargin=*]
+\item \textbf{VAE reparameterization and loss (10 pts, notebook).}
+\begin{enumerate}
+\item \texttt{reparameterize(mu, logvar)} (4 pts). Return
+\[
+z=\mu+\exp(\ell/2)\odot\epsilon,\qquad \epsilon\sim\mathcal N(0,I_{d_z}),
+\]
+where $\odot$ is elementwise multiplication. Draw $\epsilon$ with \texttt{torch.randn\_like} so that gradients flow to $\mu$ and $\ell$.
+\item \texttt{vae\_loss\_terms(recon, x, mu, logvar)} (6 pts). Return the two scalar tensors
+\[
+\mathcal L_{\mathrm{rec}}=\frac{1}{BP}\sum_{i=1}^B\sum_{p=1}^{P}\left(x_{i,p}-\hat{x}_{i,p}\right)^2,
+\qquad
+\mathcal L_{\mathrm{KL}}=-\frac{1}{2Bd_z}\sum_{i=1}^B\sum_{j=1}^{d_z}\left(1+\ell_{ij}-\mu_{ij}^2-e^{\ell_{ij}}\right).
+\]
+$\mathcal L_{\mathrm{KL}}$ is the KL divergence $D_{\mathrm{KL}}\big(q(z\mid x_i)\,\|\,\mathcal N(0,I)\big)$ averaged over the batch and divided by $d_z$. The provided training loop minimizes $\mathcal L_{\mathrm{rec}}+\beta\,\mathcal L_{\mathrm{KL}}$.
+\end{enumerate}
+
+\item \textbf{GAN losses and training step (12 pts, notebook).}
+\begin{enumerate}
+\item \texttt{gan\_discriminator\_loss(real\_logits, fake\_logits)} (3 pts). Return
+\[
+\mathcal L_D=\operatorname{BCE}\big(D(x),1\big)+\operatorname{BCE}\big(D(G(z)),0\big).
+\]
+\item \texttt{gan\_generator\_loss(fake\_logits)} (3 pts). Return the non-saturating loss
+\[
+\mathcal L_G=\operatorname{BCE}\big(D(G(z)),1\big).
+\]
+\item \texttt{gan\_train\_step(...)} (6 pts). Perform one training step on a batch $x$ of real images, in this order:
+\begin{itemize}
+\item[(i)] Repeat \texttt{d\_steps} times: zero $D$'s gradients, sample fresh noise $z\sim\mathcal N(0,I)$ of shape $[B,d_z]$ on the device of $x$, generate fake images \emph{detached} from $G$, compute $\mathcal L_D$, backpropagate and update $D$.
+\item[(ii)] Then once: zero $G$'s gradients, sample new noise, compute $\mathcal L_G$ with gradients flowing through $D$ into $G$, backpropagate and update $G$ only ($D$'s parameters must not change).
+\item[(iii)] Return the last $\mathcal L_D$ and $\mathcal L_G$ as Python floats under the keys \texttt{d\_loss} and \texttt{g\_loss}.
+\end{itemize}
+\end{enumerate}
+
+\item \textbf{Train and compare the two models (10 pts, report).}
+The notebook trains a VAE with $\beta=0.01$ and a GAN with \texttt{d\_steps=1} for 60 epochs each, then shows their training curves (Fig.~2) and 36 samples from each model (Figs.~3 and~4). The GAN samples come from an exponential moving average (EMA) of the generator weights; Fig.~2 shows the losses of the generator being trained.
+
+\textbf{Report:}
+\begin{itemize}
+\item Which model's samples are more recognizable as clothing? Refer to specific images.
+\item Identify one failure in the VAE samples and one in the GAN samples (give the row and column) and describe each.
+\item Explain why the GAN loss curves alone cannot tell you whether the generated images are good.
+\end{itemize}
+
+\item \textbf{Reconstruction and latent interpolation (6 pts, report).}
+Fig.~5 shows test images next to their VAE reconstructions $\mathrm{decode}(\mu(x))$. Fig.~6 decodes 9 evenly spaced points between the encodings of two test images from different classes. A GAN has no encoder, so Fig.~7 interpolates between two random latent vectors.
+
+\textbf{Report:}
+\begin{itemize}
+\item What do the VAE reconstructions preserve and what do they lose? Use the printed test reconstruction MSE as support.
+\item Compare the two interpolation paths: do the images change smoothly, and are the intermediate images plausible clothing items?
+\end{itemize}
+
+\item \textbf{Fidelity and diversity (6 pts, report).}
+A classifier trained on real images embeds 256 images per source. Table~2 reports \texttt{mmd2} (discrepancy between the features of the source and of real test images; lower is closer to real data), \texttt{diversity} (mean feature distance between pairs of images from the source) and \texttt{class\_confident\_frac} (fraction of images classified with probability at least $0.8$). Besides the VAE and GAN, it has four reference rows: \emph{Real vs real}, \emph{Train copies} (exact training images), \emph{Blurred real} and \emph{Pixel noise}. Fig.~8 shows the predicted-class histograms.
+
+\textbf{Report:}
+\begin{itemize}
+\item Compare the VAE and the GAN with the \emph{Real vs real} row on all three columns, and with Fig.~8. Which model is closer to real data in fidelity, and which in diversity?
+\item Give one limitation of these metrics for judging image quality, using one of the reference rows as evidence.
+\end{itemize}
+
+\item \textbf{VAE regularization (3 pts, report).}
+The notebook trains a second VAE with $\beta=1$ (Fig.~9, Table~3). A latent dimension $j$ is \emph{active} when $\operatorname{Var}_x[\mu_j(x)]>0.01$ on validation images. Because $\mathcal L_{\mathrm{rec}}$ averages over $P$ pixels and $\mathcal L_{\mathrm{KL}}$ over $d_z$ dimensions, $\beta=1$ here is a strong KL weight, not the standard VAE objective.
+
+\textbf{Report:}
+\begin{itemize}
+\item Compare $\beta=0.01$ and $\beta=1$ using test reconstruction error, KL per dimension, active dimensions and samples (Fig.~3 vs Fig.~9).
+\item Is there evidence of posterior collapse? Justify with numbers from Table~3.
+\end{itemize}
+
+\item \textbf{GAN discriminator updates (3 pts, report).}
+The notebook trains a second GAN with \texttt{d\_steps=3}: three discriminator updates per generator update (Fig.~10, Table~4).
+
+\textbf{Report:}
+\begin{itemize}
+\item Compare \texttt{d\_steps=1} and \texttt{d\_steps=3} on training time, final losses, samples (Fig.~4 vs Fig.~10) and diversity.
+\item Do the results suggest discriminator dominance, mode collapse, both, or neither? Justify, and explain why the two are not the same thing.
+\end{itemize}
+\end{enumerate}}
+}
+\end{exercise}
+\endgroup
+
+
+
+\end{document}

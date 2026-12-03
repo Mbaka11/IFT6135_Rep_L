@@ -1,0 +1,492 @@
+\documentclass[12pt]{article}
+\usepackage[french]{babel}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{fancyhdr}
+\usepackage{graphicx}
+\usepackage{enumerate}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{subfigure}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{bm}
+\usepackage{array}
+\usepackage{url}
+\usepackage{hyperref}
+\usepackage[dvipsnames]{xcolor}
+
+\setlength{\parindent}{0cm}
+\addtolength{\oddsidemargin}{-2cm}
+\addtolength{\evensidemargin}{-2cm}
+\setlength{\textwidth}{17.78cm}
+\addtolength{\topmargin}{-2.25cm}
+\setlength{\textheight}{23.24cm}
+\addtolength{\parskip}{5mm}
+\setlength{\headheight}{30pt}
+\pagestyle{fancy}
+
+\input{../../math_commands.tex}
+
+\usepackage{booktabs}
+\usepackage[ruled,vlined]{algorithm2e}
+
+\usepackage{amsthm}
+\theoremstyle{definition}
+\newtheorem{exercise}{Question}
+\newtheorem{answer}{Réponse} 
+
+\newif\ifexercise
+\exercisetrue
+\newif\ifsolution
+\solutiontrue
+
+\newcommand{\Exercise}[1]{
+\ifexercise#1\fi
+}
+
+\definecolor{answer}{rgb}{0.00, 0.12, 0.60}
+\newcommand{\Answer}[1]{
+\if\relax\detokenize{#1}\relax
+\else
+\begingroup\color{answer}\begin{answer}#1\end{answer}\endgroup
+\fi
+}
+
+\usepackage{enumitem}
+\newcommand{\staritem}{
+\addtocounter{enumi}{1}
+\item[$\phantom{x}^{*}$\theenumi]}
+\setlist[enumerate,1]{leftmargin=*, label=\arabic*.}
+
+\newcommand{\pd}[2]{\dfrac{\partial #1}{\partial #2}}
+\newcommand{\relu}{\mathrm{ReLU}}
+\newcommand{\vect}[1]{\bm{#1}}
+
+\begin{document}
+
+\fancyhead{}
+\fancyfoot{}
+
+\fancyhead[L]{
+  \begin{tabular}[b]{l}
+    IFT6135-A2026  \\
+    Prof. : Aishwarya Agrawal \\
+  \end{tabular}
+}
+\fancyhead[R]{
+  \begin{tabular}[b]{r}
+    Devoir 3  \\
+    Modèles génératifs  \\
+  \end{tabular}
+}
+\fancyfoot[C]{- Ne pas distribuer -}
+
+\vspace{1cm}
+
+\shorthandoff{:}
+{\textbf{Date limite : le 7 décembre 2026 à 23 h}}\\
+
+\vspace{-0.5cm}
+\underline{Consignes}
+\renewcommand{\labelitemi}{\textbullet}
+
+\begin{itemize}
+
+\item \emph{Utilisez LaTeX et le gabarit fourni pour rédiger vos réponses.
+Vous pouvez réutiliser la plupart des notations abrégées, des équations et des tableaux.
+Consultez les règles relatives aux devoirs sur le site Web du cours pour plus de détails.}
+
+\item \emph{Remettez ce devoir sur Gradescope. Assurez-vous d'y sélectionner les pages contenant la réponse à chaque question. Les questions auxquelles aucune page n'est associée ne seront pas corrigées.}
+\item \emph{Les auxiliaires d'enseignement responsables de ce devoir sont \textbf{Guillermo Martin et Qichen Huang}.}
+\end{itemize}
+\vspace{0.2cm}
+
+\begin{exercise}
+\textbf{Autoencodeurs débruiteurs et contractifs (20 points).}
+
+Considérez un autoencodeur doté d'un encodeur
+$h:\mathbb{R}^d\to\mathbb{R}^m$ et d'un décodeur
+$g:\mathbb{R}^m\to\mathbb{R}^d$, dont la reconstruction est
+$\hat{x}=g(h(x))$. Dans toute cette question, nous utilisons
+l'erreur quadratique de reconstruction
+$\ell(x, \hat{x}) = \|x-\hat{x}\|_2^2$.
+
+Nous étudions deux approches de régularisation des autoencodeurs :
+les autoencodeurs débruiteurs (DAE) et les autoencodeurs
+contractifs (CAE).
+
+Pour un encodeur différentiable $h$, notons $J_h(x)$
+sa matrice jacobienne. Rappelons que
+\[
+\|J_h(x)\|_F^2
+=
+\sum_{j=1}^{m}\sum_{k=1}^{d}
+\left(\frac{\partial h_j(x)}{\partial x_k}\right)^2.
+\]
+
+\begin{enumerate}[label=(\alph*)]
+
+\item \textbf{Mécanisme de régularisation (2 points).}
+
+Expliquez comment les autoencodeurs débruiteurs (DAE) et les
+autoencodeurs contractifs (CAE) favorisent l'apprentissage de
+représentations robustes.
+
+Plus précisément, indiquez quelle entrée est fournie à l'encodeur
+et quelle entrée sert de cible de reconstruction dans un DAE.
+Pour un CAE, précisez quelle fonction est régularisée et quelle
+propriété cette régularisation favorise.
+
+\item \textbf{Autoencodeur débruiteur (5 points).}
+
+Considérez un autoencodeur linéaire bidimensionnel à poids liés,
+\[
+h(x)=Wx,\qquad
+g(z)=W^\top z,\qquad
+W=
+\begin{pmatrix}
+w_1 & 0\\
+0 & w_2
+\end{pmatrix}.
+\]
+
+Supposons que la distribution des données vérifie
+\[
+\mathbb{E}[x]=0,\qquad
+\mathbb{E}[xx^\top]=
+\begin{pmatrix}
+v_1 & 0\\
+0 & v_2
+\end{pmatrix},
+\]
+où $v_1,v_2>0$.
+
+L'entrée est corrompue par un bruit gaussien $\xi$, indépendant
+de $x$ et à composantes indépendantes, tel que
+$\xi\sim\mathcal{N}(0,\sigma^2 I_2)$, avec $\sigma^2>0$. L'objectif de débruitage est
+\[
+\mathcal{L}_{\mathrm{DAE}}(W)
+=
+\mathbb{E}_{x,\xi}
+\left[
+\|x-W^\top W(x+\xi)\|_2^2
+\right].
+\]
+
+\begin{enumerate}[label=(\roman*)]
+\item Déduisez l'expression de la perte de reconstruction espérée
+en fonction de $w_1,w_2,v_1,v_2$ et $\sigma^2$.
+
+\item Trouvez tous les minimiseurs globaux. Vous pouvez utiliser
+$u_i=w_i^2\geq 0$ pour simplifier l'optimisation.
+
+\item Expliquez comment les carrés des poids optimaux varient
+lorsque la variance du bruit $\sigma^2$ augmente.
+Que se passe-t-il dans les limites $\sigma^2\to 0$
+et $\sigma^2\to\infty$ ?
+\end{enumerate}
+
+\item \textbf{Autoencodeur contractif (5 points).}
+
+Considérez le même autoencodeur linéaire et la même distribution
+des données qu'à la partie (b). L'autoencodeur contractif minimise
+\[
+\mathcal{L}_{\mathrm{CAE}}(W)
+=
+\mathbb{E}_x
+\left[
+\|x-W^\top Wx\|_2^2
++
+\lambda\|J_h(x)\|_F^2
+\right].
+\]
+
+\begin{enumerate}[label=(\roman*)]
+\item Calculez $J_h(x)$ et exprimez l'objectif du CAE en fonction
+de $w_1,w_2,v_1,v_2$ et $\lambda$.
+
+\item Trouvez les valeurs optimales de $w_1^2$ et $w_2^2$
+en fonction de $\lambda$, en tenant compte de la contrainte
+$w_i^2\geq 0$.
+
+\item Pour $v_1=1$, $v_2=4$ et $\sigma^2=1$,
+calculez les carrés des poids optimaux du DAE en utilisant
+votre résultat de la partie (b).
+
+Déterminez s'il existe une valeur commune de $\lambda\geq0$
+permettant au CAE d'avoir les mêmes carrés de poids optimaux.
+Justifiez votre réponse.
+\end{enumerate}
+
+\item \textbf{Encodeur non linéaire (5 points).}
+
+Considérez maintenant un encodeur utilisant une activation
+sigmoïde,
+\[
+h(x)=s(Ux+b),
+\qquad U\in\mathbb{R}^{m\times d},
+\]
+où $s(t)=1/(1+e^{-t})$ est appliquée composante par composante.
+Notons $U_{j,:}$ la $j$-ième ligne de $U$.
+
+\begin{enumerate}[label=(\roman*)]
+\item Déduisez l'expression des éléments de $J_h(x)$ et exprimez
+$\|J_h(x)\|_F^2$ en fonction des activations des unités cachées
+et des lignes de $U$.
+
+\item Montrez que
+\[
+\|J_h(x)\|_F^2
+\leq \frac{1}{16}\|U\|_F^2.
+\]
+
+\item Expliquez ce qui arrive à la contribution d'une unité cachée
+à la matrice jacobienne lorsque son activation sigmoïde sature
+près de $0$ ou de $1$.
+Pourquoi la minimisation de la seule pénalité contractive
+ne garantit-elle pas une représentation utile ?
+\end{enumerate}
+
+\item \textbf{Comparaison (3 points).}
+
+Comparez les autoencodeurs débruiteurs et contractifs du point
+de vue des propriétés qu'ils favorisent dans les représentations
+apprises.
+
+D'après vos résultats des parties (b) et (c), ces deux approches
+sont-elles généralement équivalentes ?
+
+Mentionnez un avantage pratique ou une limite de chacune de ces
+méthodes.
+
+\end{enumerate}
+
+\Answer{}
+\end{exercise}
+
+\clearpage
+\begin{exercise}
+\textbf{Autoencodeurs variationnels (VAE) et inférence approchée (20 points).}
+
+Considérez deux modèles à variable latente, A et B, avec une observation
+$x=(x_1,x_2)\in\{0,1\}^2$ et une variable latente
+$z\in\{0,1\}$. Les deux modèles utilisent la loi a priori
+$p(z=0)=p(z=1)=1/2$. La distribution des données $r(x)$ et
+les deux distributions conditionnelles des décodeurs sont présentées
+ci-dessous.
+
+\begin{center}
+\begin{tabular}{c c c c c c}
+\toprule
+$x$ & $r(x)$ & $p_A(x\mid z=0)$ & $p_A(x\mid z=1)$ & $p_B(x\mid z=0)$ & $p_B(x\mid z=1)$ \\
+\midrule
+$(0,0)$ & $0.40$ & $0.72$ & $0.08$ & $0.35$ & $0.35$ \\
+$(0,1)$ & $0.10$ & $0.04$ & $0.16$ & $0.15$ & $0.15$ \\
+$(1,0)$ & $0.10$ & $0.16$ & $0.04$ & $0.15$ & $0.15$ \\
+$(1,1)$ & $0.40$ & $0.08$ & $0.72$ & $0.35$ & $0.35$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Gardez fixes la loi a priori et les deux décodeurs. Initialement,
+l'encodeur n'observe que $x_1$ ; il est donc de la forme
+$q_\alpha(z=1\mid x_1)=\alpha_{x_1}$ et
+$q_\alpha(z=0\mid x_1)=1-\alpha_{x_1}$, avec
+$\alpha_0,\alpha_1\in[0,1]$. Optimisez ces deux paramètres
+séparément pour chaque modèle $M\in\{A,B\}$ ; l'encodeur optimal
+n'est pas nécessairement le même pour les deux modèles. Bien que
+l'encodeur n'observe que $x_1$, l'objectif est évalué sur
+l'observation complète $x=(x_1,x_2)$ à l'aide de la borne
+inférieure variationnelle (ELBO) moyennée selon la distribution
+des données :
+\[
+\mathcal{L}_M(\alpha)=\sum_x r(x)\sum_z q_\alpha(z\mid x_1)
+\log\frac{p(z)\,p_M(x\mid z)}{q_\alpha(z\mid x_1)}.
+\]
+Utilisez les logarithmes naturels et la convention $0\log 0=0$.
+Montrez vos calculs et donnez les valeurs numériques à quatre
+décimales. Toutes les quantités peuvent être calculées à partir
+du tableau ; aucun entraînement de réseau de neurones n'est nécessaire.
+
+\begin{enumerate}[label=(\alph*)]
+    \item \textbf{Inférence exacte et vraisemblance (5 points).}
+    Calculez $p_M(x)$ et $p_M(z=1\mid x)$ pour chacune des quatre
+    observations et pour les deux modèles ; la probabilité a posteriori
+    de $z=0$ s'obtient par normalisation. Calculez, pour chaque modèle,
+    la log-vraisemblance moyenne sur les données
+    $\ell_M=\sum_x r(x)\log p_M(x)$ et indiquez quel modèle
+    est favorisé.
+
+    \item \textbf{Encodeur restreint (7 points).}
+    Regroupez les termes de $\mathcal{L}_M$ selon $x_1$ et déduisez
+    les valeurs optimales de $\alpha_0$ et $\alpha_1$ séparément
+    pour chaque modèle. Justifiez que vos choix maximisent l'objectif.
+    Donnez leurs valeurs numériques et l'ELBO maximale correspondante
+    $\mathcal{L}_M^*$.
+
+    \item \textbf{Comparaison des objectifs (4 points).}
+    Exprimez $\ell_M-\mathcal{L}_M(\alpha)$ comme une divergence
+    de Kullback-Leibler (KL) moyenne entre l'encodeur et la loi
+    a posteriori exacte. Évaluez cet écart pour chacun des encodeurs
+    optimaux obtenus à la partie (b). La maximisation de l'ELBO
+    sélectionne-t-elle le même modèle que la maximisation de la
+    log-vraisemblance ? Expliquez pourquoi ou pourquoi pas.
+
+    \item \textbf{Observation de l'entrée complète (4 points).}
+    Supposons maintenant que l'encodeur observe à la fois $x_1$
+    et $x_2$, avec un paramètre de Bernoulli distinct
+    $q(z=1\mid x)=\beta_x$ pour chacune des quatre observations.
+    Trouvez l'encodeur optimal et l'ELBO maximale pour chaque modèle,
+    puis comparez le classement des modèles. Un encodeur de capacité
+    arbitrairement plus grande, mais qui n'observerait toujours que
+    $x_1$, pourrait-il obtenir le même résultat ? Expliquez.
+\end{enumerate}
+
+\Answer{}
+\end{exercise}
+
+\clearpage
+\begin{exercise}
+\textbf{Réseaux génératifs antagonistes (GAN)} (2-2-2-3-3-10)
+\begin{enumerate}
+    \item Considérez un réseau génératif antagoniste (GAN) qui parvient
+    à produire des images de pommes. Laquelle des propositions suivantes
+    est fausse ?
+    \begin{enumerate}
+        \item Le générateur cherche à apprendre la distribution des images de pommes.
+        \item Le discriminateur peut servir à classer des images comme représentant une pomme ou non.
+        \item Après l'entraînement du GAN, la perte du discriminateur finit par atteindre une valeur constante.
+        \item Le générateur peut produire de nouvelles images de pommes, jamais observées auparavant.
+    \end{enumerate}
+
+    \item Laquelle des fonctions de coût suivantes est la fonction de coût
+    non saturante du générateur dans un GAN ($G$ est le générateur et
+    $D$ est le discriminateur) ? Notez que la fonction de coût sera
+    minimisée par rapport aux paramètres du générateur pendant
+    l'entraînement.
+    \begin{enumerate}
+        \item $J^{(G)} = \frac{1}{m} \sum_{i=1}^{m} \log (1 - D(G(z^{(i)})))$
+        \item $J^{(G)} = -\frac{1}{m} \sum_{i=1}^{m} \log (D(G(z^{(i)})))$
+        \item $J^{(G)} = \frac{1}{m} \sum_{i=1}^{m} \log (1 - G(D(z^{(i)})))$
+        \item $J^{(G)} = -\frac{1}{m} \sum_{i=1}^{m} \log (G(D(z^{(i)})))$
+    \end{enumerate}
+
+    \item Après l'entraînement d'un réseau de neurones, vous constatez
+    un écart important entre le taux de bonnes classifications sur
+    l'ensemble d'entraînement (100\%) et celui sur l'ensemble de test
+    (42\%). Laquelle des méthodes suivantes est couramment employée
+    pour réduire cet écart ?
+    \begin{enumerate}
+        \item Les réseaux génératifs antagonistes
+        \item La désactivation aléatoire (dropout)
+        \item La fonction d'activation sigmoïde
+        \item L'optimiseur RMSprop
+    \end{enumerate}
+
+    \item Entre les deux possibilités, (A) la fonction de coût saturante
+    et (B) la fonction de coût non saturante, laquelle choisiriez-vous
+    pour entraîner un GAN ? Justifiez votre réponse (1 à 2 phrases).
+
+    \item Vous entraînez un GAN standard et relevez, à la fin de la
+    première époque, les valeurs des pertes du générateur et du
+    discriminateur. À la fin de l'époque 100, les valeurs des fonctions
+    de perte sont approximativement les mêmes qu'à la fin de la
+    première époque. Pourquoi la qualité des images générées aux
+    époques 1 et 100 n'est-elle pas nécessairement semblable ?
+    (1 à 2 phrases)
+
+    \item Soient $p_0$ et $p_1$ deux distributions de probabilité
+    de densités respectives $f_0$ et $f_1$. Nous souhaitons explorer
+    les possibilités offertes par un discriminateur de GAN entraîné.
+    On considère qu'un discriminateur entraîné est « proche » du
+    discriminateur optimal :
+    $$D^*:=\argmax_D \E_{\vx\sim p_1}[\log D(\vx)] + \E_{\vx\sim p_0}[\log (1-D(\vx))].$$
+    \begin{enumerate}
+        \item Dans cette première partie, déduisez une expression
+        permettant d'estimer la divergence de Jensen-Shannon (JSD)
+        entre $p_0$ et $p_1$ à l'aide d'un discriminateur entraîné.
+        Rappelons que la JSD est définie par
+        $\text{JSD}(p_0, p_1) = \frac{1}{2} \big(KL(p_0\|\mu) + KL(p_1\|\mu)\big)$,
+        où $\mu = \frac{1}{2}(p_0 + p_1)$.
+
+        \item Dans cette deuxième partie, nous voulons montrer qu'un
+        discriminateur de GAN optimal (c'est-à-dire capable de
+        distinguer les exemples provenant de $p_0$ et de $p_1$
+        en minimisant la perte de log-vraisemblance négative, ou NLL)
+        peut être utilisé pour exprimer la densité de probabilité
+        d'un point $\vx$ sous $f_1$, soit $f_1(\vx)$, en fonction
+        de $f_0(\vx)$\footnote{Vous devrez peut-être utiliser la
+        « dérivée fonctionnelle » pour résoudre cette question.
+        Consultez la section « 19.4.2 Calculus of Variations »
+        du livre \emph{Deep Learning}, ou l'« Appendix D Calculus
+        of Variations » du livre \emph{Pattern Recognition and
+        Machine Learning} de Bishop, pour en savoir plus.}.
+        Supposons que $f_0$ et $f_1$ ont le même support.
+        Montrez que $f_1(\vx)$ peut être estimée par
+        ${f_0(\vx){D(\vx)}/(1-D(\vx))}$ en établissant
+        l'identité $f_1(\vx)={f_0(\vx){D^*(\vx)}/(1-D^*(\vx))}$.
+    \end{enumerate}
+    \emph{Indice : trouvez une expression analytique de $D^*$.}
+\end{enumerate}
+
+\Answer{}
+\end{exercise}
+\clearpage
+\begin{exercise}
+\textbf{Compte rendu d'article : A Simple Framework for Contrastive Learning of Visual Representations (10 points)}
+
+Dans cette question, vous devez rédiger un \textbf{compte rendu d'une page}
+de l'article \href{https://arxiv.org/pdf/2002.05709}{SimCLR}.
+Votre compte rendu doit comporter les quatre sections suivantes :
+Résumé, Points forts, Points faibles et Réflexions. Pour chacune de ces
+sections, nous proposons ci-dessous une série de questions à vous poser
+pendant la lecture de l'article. Discutez ensuite de vos réflexions
+sur ces questions dans votre compte rendu. Vous n'êtes pas obligé de
+répondre à toutes les questions : elles servent à guider votre
+réflexion sur l'article.
+\begin{enumerate}[label=(\theexercise.\arabic*)]
+    \item \textbf{Résumé :}
+    \begin{enumerate}
+        \item Quel est le sujet de cet article ?
+        \item Quelle est sa contribution principale ?
+        \item Décrivez l'approche principale et les résultats obtenus.
+        Présentez uniquement les faits, sans donner votre avis à ce stade.
+    \end{enumerate}
+    \item \textbf{Points forts :}
+    \begin{enumerate}
+        \item L'article apporte-t-il un nouvel éclairage théorique ?
+        \item Ou présente-t-il une avancée empirique importante ?
+        Résout-il un problème ouvert de longue date ?
+        \item Ou propose-t-il une bonne formulation d'un nouveau problème ?
+        \item Apporte-t-il des résultats pratiques utiles (code, algorithme, etc.) ?
+        \item Les expériences sont-elles bien menées ?
+        \item Ce travail est-il utile à la communauté scientifique en général ?
+    \end{enumerate}
+    \item \textbf{Points faibles :}
+    \begin{enumerate}
+        \item Quels aspects pourraient être améliorés ?
+        \item Certaines méthodes de référence ou certains jeux de données manquent-ils ?
+        \item Certains choix de conception de l'algorithme sont-ils
+        inhabituels ou insuffisamment expliqués ? Quelle est la qualité
+        de la rédaction ?
+        \item La nouveauté de la proposition est-elle suffisante ?
+        S'agit-il d'une modification mineure de travaux antérieurs ?
+        \item Pourquoi ce travail devrait-il susciter de l'intérêt ?
+        Le problème étudié est-il intéressant et important ?
+    \end{enumerate}
+    \item \textbf{Réflexions :}
+    \begin{enumerate}
+        \item Comment ce travail se rattache-t-il aux autres notions
+        étudiées dans le cours ?
+        \item Quelles sont les prochaines pistes de recherche dans ce domaine ?
+        \item Quelles nouvelles idées, directement ou indirectement liées
+        à ce travail, cet article vous a-t-il inspirées ? Qu'aimeriez-vous
+        essayer ?
+    \end{enumerate}
+\end{enumerate}
+
+\Answer{}
+\end{exercise}
+
+\end{document}

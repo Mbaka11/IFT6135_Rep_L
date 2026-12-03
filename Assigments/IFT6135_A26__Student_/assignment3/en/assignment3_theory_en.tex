@@ -1,0 +1,386 @@
+\documentclass[12pt]{article}
+\usepackage[english]{babel}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{fancyhdr}
+\usepackage{graphicx}
+\usepackage{enumerate}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{subfigure}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{bm}
+\usepackage{array}
+\usepackage{url}
+\usepackage{hyperref}
+\usepackage[dvipsnames]{xcolor}
+
+\setlength{\parindent}{0cm}
+\addtolength{\oddsidemargin}{-2cm}
+\addtolength{\evensidemargin}{-2cm}
+\setlength{\textwidth}{17.78cm}
+\addtolength{\topmargin}{-2.25cm}
+\setlength{\textheight}{23.24cm}
+\addtolength{\parskip}{5mm}
+\setlength{\headheight}{30pt}
+\pagestyle{fancy}
+
+\input{../../math_commands.tex}
+
+\usepackage{booktabs}
+\usepackage[ruled,vlined]{algorithm2e}
+
+\usepackage{amsthm}
+\theoremstyle{definition}
+\newtheorem{exercise}{Question}
+\newtheorem{answer}{Answer} 
+
+\newif\ifexercise
+\exercisetrue
+\newif\ifsolution
+\solutiontrue
+
+\newcommand{\Exercise}[1]{
+\ifexercise#1\fi
+}
+
+\definecolor{answer}{rgb}{0.00, 0.12, 0.60}
+\newcommand{\Answer}[1]{
+\if\relax\detokenize{#1}\relax
+\else
+\begingroup\color{answer}\begin{answer}#1\end{answer}\endgroup
+\fi
+}
+
+\usepackage{enumitem}
+\newcommand{\staritem}{
+\addtocounter{enumi}{1}
+\item[$\phantom{x}^{*}$\theenumi]}
+\setlist[enumerate,1]{leftmargin=*, label=\arabic*.}
+
+\newcommand{\pd}[2]{\dfrac{\partial #1}{\partial #2}}
+\newcommand{\relu}{\mathrm{ReLU}}
+\newcommand{\vect}[1]{\bm{#1}}
+
+\begin{document}
+
+\fancyhead{}
+\fancyfoot{}
+
+\fancyhead[L]{
+  \begin{tabular}[b]{l}
+    IFT6135-A2026  \\
+    Prof: Aishwarya Agrawal \\
+  \end{tabular}
+}
+\fancyhead[R]{
+  \begin{tabular}[b]{r}
+    Assignment 3  \\
+    Generative Models  \\
+  \end{tabular}
+}
+\fancyfoot[C]{- Do not distribute -}
+
+\vspace{1cm}
+
+\shorthandoff{:}
+{\textbf{Due Date: December 7th, 2026 at 11:00 pm}}\\
+
+\vspace{-0.5cm}
+\underline{Instructions}
+\renewcommand{\labelitemi}{\textbullet}
+
+\begin{itemize}
+
+\item \emph{Use LaTeX and the template we provide when writing your answers.
+You may reuse most of the notation shorthands, equations and/or tables.
+See the assignment policy on the course website for more details.}
+
+\item \emph{Submit this assignment on Gradescope. Make sure that you select the pages containing the answer for each question on Gradescope. We will not grade questions without selected pages.}
+\item \emph{TAs for this assignment are \textbf{Guillermo Martin and Qichen Huang}.}
+\end{itemize}
+\vspace{0.2cm}
+
+\begin{exercise}
+\textbf{Denoising and Contractive Autoencoders (20 points).}
+
+Consider an autoencoder with encoder
+$h:\mathbb{R}^d\to\mathbb{R}^m$ and decoder
+$g:\mathbb{R}^m\to\mathbb{R}^d$, with reconstruction
+$\hat{x}=g(h(x))$. Throughout this question, we use
+the squared reconstruction error
+$\ell(x, \hat{x}) = \|x-\hat{x}\|_2^2$.
+
+We study two approaches to regularizing autoencoders:
+denoising autoencoders (DAEs) and contractive
+autoencoders (CAEs).
+
+For a differentiable encoder $h$, let $J_h(x)$
+denote its Jacobian. Recall that
+\[
+\|J_h(x)\|_F^2
+=
+\sum_{j=1}^{m}\sum_{k=1}^{d}
+\left(\frac{\partial h_j(x)}{\partial x_k}\right)^2.
+\]
+
+\begin{enumerate}[label=(\alph*)]
+
+\item \textbf{Regularization mechanism (2 points).}
+
+Explain how denoising autoencoders (DAEs) and contractive
+autoencoders (CAEs) encourage robust representations.
+
+In particular, specify which input is given to the encoder
+and which input is used as the reconstruction target in a
+DAE. For a CAE, explain which mapping is regularized and
+what property the regularization encourages.
+
+\item \textbf{Denoising autoencoder (5 points).}
+
+Consider a two-dimensional linear autoencoder with tied weights,
+\[
+h(x)=Wx,\qquad
+g(z)=W^\top z,\qquad
+W=
+\begin{pmatrix}
+w_1 & 0\\
+0 & w_2
+\end{pmatrix}.
+\]
+
+Assume that the data distribution satisfies
+\[
+\mathbb{E}[x]=0,\qquad
+\mathbb{E}[xx^\top]=
+\begin{pmatrix}
+v_1 & 0\\
+0 & v_2
+\end{pmatrix},
+\]
+where $v_1,v_2>0$.
+
+The input is corrupted with independent Gaussian noise
+$\xi\sim\mathcal{N}(0,\sigma^2 I_2)$, with $\sigma^2>0$.
+The denoising objective is
+\[
+\mathcal{L}_{\mathrm{DAE}}(W)
+=
+\mathbb{E}_{x,\xi}
+\left[
+\|x-W^\top W(x+\xi)\|_2^2
+\right].
+\]
+
+\begin{enumerate}[label=(\roman*)]
+\item Derive the expected reconstruction loss as a function
+of $w_1,w_2,v_1,v_2$, and $\sigma^2$.
+
+\item Find all global minimizers. You may use
+$u_i=w_i^2\geq 0$ to simplify the optimization.
+
+\item Explain how the optimal squared weights change
+as the noise variance $\sigma^2$ increases.
+What happens in the limits $\sigma^2\to 0$
+and $\sigma^2\to\infty$?
+
+\end{enumerate}
+
+\item \textbf{Contractive autoencoder (5 points).}
+
+Consider the same linear autoencoder and data distribution
+as in part (b). The contractive autoencoder minimizes
+\[
+\mathcal{L}_{\mathrm{CAE}}(W)
+=
+\mathbb{E}_x
+\left[
+\|x-W^\top Wx\|_2^2
++
+\lambda\|J_h(x)\|_F^2
+\right].
+\]
+
+\begin{enumerate}[label=(\roman*)]
+\item Compute $J_h(x)$ and derive the CAE objective
+as a function of $w_1,w_2,v_1,v_2$, and $\lambda$.
+
+\item Find the optimal values of $w_1^2$ and $w_2^2$
+as functions of $\lambda$, taking into account
+the constraint $w_i^2\geq 0$.
+
+\item For $v_1=1$, $v_2=4$, and $\sigma^2=1$,
+compute the optimal squared weights of the DAE
+using your result from part (b).
+
+Determine whether there exists a single
+$\lambda\geq0$ such that the CAE has the same
+optimal squared weights. Justify your answer.
+
+\end{enumerate}
+
+\item \textbf{Nonlinear encoder (5 points).}
+
+Now consider an encoder with sigmoid activation,
+\[
+h(x)=s(Ux+b),
+\qquad U\in\mathbb{R}^{m\times d},
+\]
+where $s(t)=1/(1+e^{-t})$ is applied elementwise.
+Let $U_{j,:}$ denote the $j$-th row of $U$.
+
+\begin{enumerate}[label=(\roman*)]
+\item Derive the entries of $J_h(x)$ and express
+$\|J_h(x)\|_F^2$ in terms of the hidden activations
+and the rows of $U$.
+
+\item Show that
+\[
+\|J_h(x)\|_F^2
+\leq \frac{1}{16}\|U\|_F^2.
+\]
+
+\item Explain what happens to a hidden unit's contribution
+to the Jacobian when its sigmoid activation saturates
+near $0$ or $1$.
+Why does minimizing the contractive penalty alone
+not guarantee a useful representation?
+\end{enumerate}
+
+\item \textbf{Comparison (3 points).}
+
+Compare denoising and contractive autoencoders in terms of
+the properties they encourage in the learned representations.
+
+Based on your results from parts (b) and (c), are the two
+approaches generally equivalent?
+
+Mention one practical advantage or limitation of each method.
+
+\end{enumerate}
+
+\Answer{}
+\end{exercise}
+
+\clearpage
+\begin{exercise}
+\textbf{VAEs and approximate inference (20 points).}
+
+Consider two latent-variable models, A and B, with observation $x=(x_1,x_2)\in\{0,1\}^2$ and latent variable $z\in\{0,1\}$. Both models use the prior $p(z=0)=p(z=1)=1/2$. The data distribution $r(x)$ and the two decoder distributions are given below.
+
+\begin{center}
+\begin{tabular}{c c c c c c}
+\toprule
+$x$ & $r(x)$ & $p_A(x\mid z=0)$ & $p_A(x\mid z=1)$ & $p_B(x\mid z=0)$ & $p_B(x\mid z=1)$ \\
+\midrule
+$(0,0)$ & $0.40$ & $0.72$ & $0.08$ & $0.35$ & $0.35$ \\
+$(0,1)$ & $0.10$ & $0.04$ & $0.16$ & $0.15$ & $0.15$ \\
+$(1,0)$ & $0.10$ & $0.16$ & $0.04$ & $0.15$ & $0.15$ \\
+$(1,1)$ & $0.40$ & $0.08$ & $0.72$ & $0.35$ & $0.35$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Keep the prior and both decoders fixed. Initially, the encoder observes only $x_1$, so it has the form $q_\alpha(z=1\mid x_1)=\alpha_{x_1}$ and $q_\alpha(z=0\mid x_1)=1-\alpha_{x_1}$, with $\alpha_0,\alpha_1\in[0,1]$. Optimize these two parameters separately for each model $M\in\{A,B\}$; the optimal encoder need not be the same for both models. Although the encoder sees only $x_1$, the objective is evaluated on the full observation $x=(x_1,x_2)$ using the data-averaged ELBO
+\[
+\mathcal{L}_M(\alpha)=\sum_x r(x)\sum_z q_\alpha(z\mid x_1)
+\log\frac{p(z)\,p_M(x\mid z)}{q_\alpha(z\mid x_1)}.
+\]
+Use natural logarithms and the convention $0\log 0=0$. Show your derivations and report numerical values to four decimal places. All quantities can be computed from the table; no neural-network training is required.
+
+\begin{enumerate}[label=(\alph*)]
+    \item \textbf{Exact inference and likelihood (5 points).} Compute $p_M(x)$ and $p_M(z=1\mid x)$ for all four observations and both models; the posterior for $z=0$ follows by normalization. Compute each model's data-averaged log-likelihood $\ell_M=\sum_x r(x)\log p_M(x)$ and state which model it prefers.
+    \item \textbf{Restricted encoder (7 points).} Group the terms in $\mathcal{L}_M$ according to $x_1$ and derive the optimal $\alpha_0$ and $\alpha_1$ separately for each model. Justify that your choices maximize the objective. Give their numerical values and the resulting maximum ELBO $\mathcal{L}_M^*$.
+    \item \textbf{Comparing the objectives (4 points).} Derive an expression for $\ell_M-\mathcal{L}_M(\alpha)$ as an average KL divergence between the encoder and the exact posterior. Evaluate this gap at each optimal encoder from part (b). Does maximizing the ELBO select the same model as maximizing log-likelihood? Explain why or why not.
+    \item \textbf{Observing the full input (4 points).} Now let the encoder observe both $x_1$ and $x_2$, with a separate Bernoulli parameter $q(z=1\mid x)=\beta_x$ for each of the four observations. Find the optimal encoder and maximum ELBO for each model, and compare the model ranking. Could an arbitrarily larger encoder that still sees only $x_1$ achieve the same result? Explain.
+\end{enumerate}
+
+\Answer{}
+\end{exercise}
+
+\clearpage
+\begin{exercise} 
+\textbf{Generative Adversarial Networks} (2-2-2-3-3-10)
+\begin{enumerate}
+    \item Consider a Generative Adversarial Network (GAN) which successfully produces images of apples. Which of the following propositions is false?
+    \begin{enumerate}
+        \item The generator aims to learn the distribution of apple images.
+        \item The discriminator can be used to classify images as apple vs. non-apple.
+        \item After training the GAN, the discriminator loss eventually reaches a constant value.
+        \item The generator can produce unseen images of apples.
+    \end{enumerate}
+
+    \item Which of the following cost functions is the non-saturating cost function for the generator in GANs (G is the generator and D is the discriminator)? Note that the cost function will be minimized w.r.t the generator parameters during training.
+    \begin{enumerate}
+        \item $J^{(G)} = \frac{1}{m} \sum_{i=1}^{m} \log (1 - D(G(z^{(i)})))$
+        \item $J^{(G)} = -\frac{1}{m} \sum_{i=1}^{m} \log (D(G(z^{(i)})))$
+        \item $J^{(G)} = \frac{1}{m} \sum_{i=1}^{m} \log (1 - G(D(z^{(i)})))$
+        \item $J^{(G)} = -\frac{1}{m} \sum_{i=1}^{m} \log (G(D(z^{(i)})))$
+    \end{enumerate}
+
+    \item After training a neural network, you observe a large gap between the training accuracy (100\%) and the test accuracy (42\%). Which of the following methods is commonly used to reduce this gap?
+    \begin{enumerate}
+        \item Generative Adversarial Networks
+        \item Dropout
+        \item Sigmoid activation
+        \item RMSprop optim
+    \end{enumerate}
+
+    \item Given the two options of (A) saturating cost and (B) non-saturating cost, which cost function would you choose to train a GAN? Explain your reasoning. (1-2 sentences)
+    \item You are training a standard GAN, and at the end of the first epoch you take note of the values of the generator and discriminator losses. At the end of epoch 100, the values of the loss functions are approximately the same as they were at the end of the first epoch. Why are the quality of generated images at epoch 1 and epoch 100 not necessarily similar? (1-2 sentences)
+
+   \item Let $p_0$ and $p_1$ be two probability distributions with densities $f_0$ and $f_1$ (respectively). We want to explore what we can do with a trained GAN discriminator. A trained discriminator is thought to be one which is "close" to the optimal one:
+    $$D^*:=\argmax_D \E_{\vx\sim p_1}[\log D(\vx)] + \E_{\vx\sim p_0}[\log (1-D(\vx))].$$
+    \begin{enumerate}
+        \item For the first part of this problem, derive an expression we can use to estimate the Jensen-Shannon divergence (JSD) between $p_0$ and $p_1$ using a trained discriminator. We remind that the definition of JSD is $\text{JSD}(p_0, p_1) = \frac{1}{2} \big(KL(p_0\|\mu) + KL(p_1\|\mu)\big)$, where $\mu = \frac{1}{2}(p_0 + p_1)$.
+        \item For the second part, we want to demonstrate that a optimal GAN Discriminator (i.e. one which is able to distinguish between examples from $p_0$ and $p_1$ with minimal NLL loss) can be used to express the probability density of a datapoint $\vx$ under $f_1$, $f_1(\vx)$ in terms of $f_0(\vx)$\footnote{You might need to use the ``functional derivative'' to solve this problem. See ``19.4.2 Calculus of Variations'' of the Deep Learning book or ``Appendix D Calculus of Variations'' of Bishop's Pattern Recognition and Machine Learning for more information.}.
+        Assume $f_0$ and $f_1$ have the same support. Show that $f_1(\vx)$ can be estimated by ${f_0(\vx){D(\vx)}/(1-D(\vx))}$ by establishing the identity $f_1(\vx)={f_0(\vx){D^*(\vx)}/(1-D^*(\vx))}$.
+    \end{enumerate}
+    \emph{Hint: Find the closed form solution for $D^*$.}
+\end{enumerate}
+
+\Answer{}
+\end{exercise}
+\clearpage
+\begin{exercise}
+\textbf{Paper Review: A Simple Framework for Contrastive Learning of Visual Representations (10 points)}
+
+In this question, you are going to write a \textbf{one page review} of the \href{https://arxiv.org/pdf/2002.05709}{SimCLR} paper. 
+Your review should have the following four sections: Summary, Strengths, Weaknesses, and Reflections. For each of these sections, below we provide a set of questions you should ask about the paper as you read it. Then, discuss your thoughts about these questions in your review. Note that you don't have to answer every question. The questions are meant to guide you in thinking about the paper.
+\begin{enumerate}[label=(\theexercise.\arabic*)]
+    \item \textbf{Summary:}
+    \begin{enumerate}
+        \item What is this paper about?
+        \item What is the main contribution? 
+        \item Describe the main approach and results. Just facts, no opinions yet. 
+    \end{enumerate}
+    \item \textbf{Strengths:}
+    \begin{enumerate}
+        \item Is there a new theoretical insight?
+        \item Or a significant empirical advance? Did they solve a standing open problem? 
+        \item Or a good formulation for a new problem? 
+        \item Any good practical outcome (code, algorithm, etc)?
+        \item Are the experiments well executed? 
+        \item Useful for the community in general? 
+    \end{enumerate}
+    \item \textbf{Weaknesses:}
+    \begin{enumerate}
+        \item What can be done better?
+        \item Any missing baselines? Missing datasets?
+        \item Any odd design choices in the algorithm not explained well? Quality of writing?
+        \item Is there sufficient novelty in what they propose? Minor variation of previous work? 
+        \item Why should anyone care? Is the problem interesting and significant? 
+    \end{enumerate}
+    \item \textbf{Reflections:}
+    \begin{enumerate}
+        \item How does this relate to other concepts you have seen in the class?
+        \item What are the next research directions in this line of work?
+        \item What (directly or indirectly related) new ideas did this paper give you? What would you be curious to try?
+    \end{enumerate}
+\end{enumerate}
+
+\Answer{}
+\end{exercise}
+
+\end{document}
