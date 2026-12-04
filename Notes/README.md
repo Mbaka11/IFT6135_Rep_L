@@ -81,4 +81,23 @@ Each note covers one main part and keeps its sub-subquestions together.
 - [5.4 — ViT reflections](assignment2/theory/question5/04-reflections.md).
 - [Code et notebooks](assignment2/python-code/).
 
+## Assignment 3
+
+- [Organisation et fichiers à ajouter](assignment3/README.md).
+- [Notes théoriques](assignment3/theory/) : Q1 DAE/CAE, Q2 VAE, Q3 GAN, Q4 revue de SimCLR.
+- [1(a) — DAE and CAE regularization](assignment3/theory/question1/01-regularization-mechanism.md).
+- [1(b) — Linear denoising autoencoder](assignment3/theory/question1/02-linear-denoising-autoencoder.md).
+- [1(c) — Linear contractive autoencoder](assignment3/theory/question1/03-linear-contractive-autoencoder.md).
+- [1(d) — Nonlinear (sigmoid) encoder](assignment3/theory/question1/04-nonlinear-encoder.md).
+- [1(e) — DAE vs CAE comparison](assignment3/theory/question1/05-comparison.md).
+- [2(a) — Exact inference and likelihood](assignment3/theory/question2/01-exact-inference.md).
+- [2(b) — Restricted encoder](assignment3/theory/question2/02-restricted-encoder.md).
+- [2(c) — Comparing the objectives](assignment3/theory/question2/03-comparing-objectives.md).
+- [2(d) — Encoder observing the full input](assignment3/theory/question2/04-full-input-encoder.md).
+- [3.1–3.2 — GAN multiple-choice (false statement, non-saturating cost)](assignment3/theory/question3/01-multiple-choice.md).
+- [3.3–3.4 — Dropout, saturating vs. non-saturating cost](assignment3/theory/question3/02-dropout-and-cost-choice.md).
+- [3.5–3.6 — Loss values, JSD estimate, density ratio](assignment3/theory/question3/03-loss-values-and-optimal-discriminator.md).
+- [4 — SimCLR review: facts, strengths, weaknesses, draft structure](assignment3/theory/question4/01-simclr-review-notes.md).
+- [Code et notebooks](assignment3/python-code/).
+
 Open a Markdown note in VS Code and press **Ctrl+Shift+V** to preview its text and equations.

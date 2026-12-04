@@ -29,6 +29,7 @@
 \input{../../math_commands.tex}
 
 \usepackage{booktabs}
+
 \usepackage[ruled,vlined]{algorithm2e}
 
 \usepackage{amsthm}
@@ -84,7 +85,7 @@
 
 \vspace{1cm}
 
-\shorthandoff{:}
+% \shorthandoff{:}
 {\textbf{Due Date: December 7th, 2026 at 11:00 pm}}\\
 
 \vspace{-0.5cm}
@@ -260,8 +261,171 @@ Mention one practical advantage or limitation of each method.
 
 \end{enumerate}
 
-\Answer{}
+\Answer{
+\leavevmode\par\nopagebreak[4]
+\begin{enumerate}[label=\textbf{(\alph*)}, leftmargin=*]
+    \item \textbf{Regularization mechanism.}\nopagebreak[4]
+
+    An overcomplete autoencoder trained only on $\|x-g(h(x))\|_2^2$ can
+    learn $g\circ h=\mathrm{id}$: it copies its input and learns nothing about
+    the data. Both methods add a constraint that rules this out.
+
+    \textbf{DAE.} The input is corrupted, $\tilde x=x+\xi$. The encoder
+    receives the corrupted input $\tilde x$, and the reconstruction target is
+    the clean input $x$:
+    \[
+        \mathcal L_{\mathrm{DAE}}
+        =\mathbb{E}_{x,\xi}\bigl[\|x-g(h(\tilde x))\|_2^2\bigr].
+    \]
+    Copying the input would also copy the noise, so the network has to learn
+    the structure of the data to remove it. Corrupted points are mapped back
+    toward the data, which makes the representation robust to small
+    perturbations of the input.
+
+    \textbf{CAE.} The encoder receives the clean $x$, the target is $x$, and a
+    penalty on the Jacobian of the encoder $h$ is added:
+    \[
+        \mathcal L_{\mathrm{CAE}}
+        =\mathbb{E}_x\bigl[\|x-g(h(x))\|_2^2+\lambda\|J_h(x)\|_F^2\bigr].
+    \]
+    Making $\|J_h(x)\|_F^2$ small makes $h$ locally contractive: the code
+    changes little when $x$ moves slightly. This encourages local invariance
+    of the representation, in the directions that the training data do not
+    use, while the reconstruction term keeps it sensitive along the directions
+    in which the data vary. The coefficient $\lambda$ sets this trade-off.
+
+    \item \textbf{Denoising autoencoder.}\nopagebreak[4]
+    \begin{enumerate}[label=\textbf{(\roman*)}, leftmargin=*]
+        \item Let $A=W^\top W=\operatorname{diag}(u_1,u_2)$ with
+        $u_i=w_i^2$. The reconstruction error is
+        $x-A(x+\xi)=(I-A)x-A\xi$. Since $\xi$ is independent of $x$ and
+        $\mathbb{E}[\xi]=0$, the cross term has zero expectation, so
+        \[
+            \mathcal L_{\mathrm{DAE}}
+            =\mathbb{E}\|(I-A)x\|_2^2+\mathbb{E}\|A\xi\|_2^2
+            =\boxed{\sum_{i=1}^{2}\Bigl[(1-w_i^2)^2\,v_i+w_i^4\,\sigma^2\Bigr]}.
+        \]
+        Here $\mathbb{E}[x_i^2]=v_i$ and $\mathbb{E}[\xi_i^2]=\sigma^2$, and
+        $A$ is diagonal, so the coordinates do not mix.
+
+        \item In terms of $u_i\ge0$, the loss is
+        $\mathcal L=f_1(u_1)+f_2(u_2)$ with
+        $f_i(u)=(1-u)^2v_i+u^2\sigma^2$, so each term can be minimized on its
+        own. Since $f_i''(u)=2(v_i+\sigma^2)>0$, $f_i$ is strictly convex, and
+        $f_i'(u)=-2(1-u)v_i+2u\sigma^2=0$ gives
+        \[
+            \boxed{u_i^\star=\frac{v_i}{v_i+\sigma^2}}\in(0,1),
+        \]
+        which satisfies $u_i\ge0$. The loss depends on $w_i$ only through
+        $w_i^2$, so the global minimizers are the four points
+        \[
+            (w_1,w_2)=\Bigl(\pm\sqrt{\tfrac{v_1}{v_1+\sigma^2}},\
+            \pm\sqrt{\tfrac{v_2}{v_2+\sigma^2}}\Bigr),
+            \qquad
+            \mathcal L^\star=\sum_{i=1}^{2}\frac{v_i\,\sigma^2}{v_i+\sigma^2}.
+        \]
+
+        \item We have $u_i^\star=1/(1+\sigma^2/v_i)$, which is strictly
+        decreasing in $\sigma^2$: the more noise, the smaller the weights, and
+        the coordinate with the smaller variance $v_i$ (lower signal-to-noise
+        ratio) shrinks the most. As $\sigma^2\to0$, $u_i^\star\to1$, so
+        $W^\top W\to I$: with no noise to remove, the optimum is the identity
+        and $\mathcal L^\star\to0$. As $\sigma^2\to\infty$, $u_i^\star\to0$, so
+        $W\to0$: the network ignores its input, outputs
+        $\mathbb{E}[x]=0$, and $\mathcal L^\star\to v_1+v_2$.
+    \end{enumerate}
+
+    \item \textbf{Contractive autoencoder.}\nopagebreak[4]
+    \begin{enumerate}[label=\textbf{(\roman*)}, leftmargin=*]
+        \item The encoder is linear, so $J_h(x)=W$ for every $x$ and
+        $\|J_h(x)\|_F^2=w_1^2+w_2^2$. The reconstruction term is the same as in
+        (b) without noise, so
+        \[
+            \mathcal L_{\mathrm{CAE}}
+            =\boxed{\sum_{i=1}^{2}\Bigl[(1-w_i^2)^2\,v_i+\lambda\,w_i^2\Bigr]}.
+        \]
+
+        \item With $u_i=w_i^2\ge0$, each term is
+        $f_i(u)=(1-u)^2v_i+\lambda u$, which is convex. Setting
+        $f_i'(u)=-2(1-u)v_i+\lambda=0$ gives $u=1-\lambda/(2v_i)$. If this is
+        negative ($\lambda>2v_i$), $f_i$ is increasing on $u\ge0$ and the
+        minimum is at $u=0$. So
+        \[
+            \boxed{u_i^\star=\max\Bigl(0,\;1-\frac{\lambda}{2v_i}\Bigr)}.
+        \]
+        Unlike the DAE, the CAE can set a coordinate exactly to zero, starting
+        with the one of smaller variance.
+
+        \item For $v=(1,4)$ and $\sigma^2=1$, part (b) gives
+        $u^{\mathrm{DAE}}=\bigl(\tfrac12,\tfrac45\bigr)$. Both values are
+        positive, so the CAE would have to be in the regime
+        $u_i=1-\lambda/(2v_i)$, and we need $1-\lambda/2=\tfrac12$, so $\lambda=1$, and
+        $1-\lambda/8=\tfrac45$, so $\lambda=\tfrac85$. These two values differ,
+        so \textbf{no single $\lambda\ge0$} gives the same optimal squared
+        weights.
+    \end{enumerate}
+
+    \item \textbf{Nonlinear encoder.}\nopagebreak[4]
+    \begin{enumerate}[label=\textbf{(\roman*)}, leftmargin=*]
+        \item Unit $j$ depends on $x$ only through $a_j=U_{j,:}x+b_j$, and
+        $s'(t)=s(t)(1-s(t))$, so
+        \[
+            \frac{\partial h_j}{\partial x_k}=h_j(1-h_j)\,U_{jk},
+            \qquad
+            \boxed{\|J_h(x)\|_F^2=\sum_{j=1}^{m}h_j^2(1-h_j)^2\,\|U_{j,:}\|_2^2}.
+        \]
+
+        \item Since $p(1-p)=\tfrac14-(p-\tfrac12)^2\le\tfrac14$, we have
+        $[h_j(1-h_j)]^2\le\tfrac1{16}$. Therefore
+        \[
+            \|J_h(x)\|_F^2\le\frac1{16}\sum_j\|U_{j,:}\|_2^2=\frac1{16}\|U\|_F^2 .
+        \]
+
+        \item When unit $j$ saturates, $h_j(1-h_j)\approx0$, so its
+        contribution to the Jacobian is almost zero, whatever the size of its
+        weights $U_{j,:}$. The penalty can then be made small by saturating
+        the units (or shrinking $U$), which makes the code nearly constant. A
+        constant code has a zero Jacobian, but it carries no information about $x$.
+        So minimizing the penalty alone gives a useless representation; the
+        reconstruction term is needed to keep the code informative.
+    \end{enumerate}
+
+    \item \textbf{Comparison.}\nopagebreak[4]
+    \emph{Properties.} The DAE makes the reconstruction robust to noise on the
+    input: corrupted points are mapped back toward the data. The CAE makes
+    the encoder locally invariant: the code changes little in directions that
+    are not observed in the training data. In both linear models the optimal
+    $u_i$ grows with $v_i$, so both keep the high-variance directions and
+    shrink the low-variance ones.
+
+    \emph{Equivalence.} Not in general. From (b) and (c), the DAE penalty is
+    $\sigma^2\sum_i u_i^2$ (quadratic in $u_i$) while the CAE penalty is
+    $\lambda\sum_i u_i$ (linear), so they shrink the directions differently.
+    In the example of (c), no single $\lambda$ gives the DAE solution, and the
+    CAE can set a weight exactly to zero while the DAE never does.
+
+    \emph{Practical points.} DAE: simpler to implement (add noise to the
+    input) and no Jacobian is needed, but its gradient is stochastic since
+    the noise is sampled. CAE: its gradient is deterministic, so second-order
+    optimizers can be used, but the Jacobian of the hidden layer must be
+    computed, which is more costly.
+\end{enumerate}
+}
 \end{exercise}
+
+\newcommand{\tableQtwoA}{%
+\begin{center}
+\begin{tabular}{c c c c c c}
+\toprule
+$x$ & $r(x)$ & $p_A(x)$ & $p_A(z{=}1\mid x)$ & $p_B(x)$ & $p_B(z{=}1\mid x)$ \\
+\midrule
+$(0,0)$ & $0.40$ & $0.40$ & $0.1$ & $0.35$ & $0.5$ \\
+$(0,1)$ & $0.10$ & $0.10$ & $0.8$ & $0.15$ & $0.5$ \\
+$(1,0)$ & $0.10$ & $0.10$ & $0.2$ & $0.15$ & $0.5$ \\
+$(1,1)$ & $0.40$ & $0.40$ & $0.9$ & $0.35$ & $0.5$ \\
+\bottomrule
+\end{tabular}
+\end{center}}
 
 \clearpage
 \begin{exercise}
@@ -296,7 +460,135 @@ Use natural logarithms and the convention $0\log 0=0$. Show your derivations and
     \item \textbf{Observing the full input (4 points).} Now let the encoder observe both $x_1$ and $x_2$, with a separate Bernoulli parameter $q(z=1\mid x)=\beta_x$ for each of the four observations. Find the optimal encoder and maximum ELBO for each model, and compare the model ranking. Could an arbitrarily larger encoder that still sees only $x_1$ achieve the same result? Explain.
 \end{enumerate}
 
-\Answer{}
+\Answer{
+\leavevmode\par\nopagebreak[4]
+\begin{enumerate}[label=\textbf{(\alph*)}, leftmargin=*]
+    \item \textbf{Exact inference and likelihood.}\nopagebreak[4]
+    With the uniform prior,
+    \[
+        p_M(x)=\tfrac12\bigl[p_M(x\mid0)+p_M(x\mid1)\bigr],
+        \qquad
+        p_M(z=1\mid x)=\frac{p_M(x\mid1)}{p_M(x\mid0)+p_M(x\mid1)} .
+    \]
+    \tableQtwoA
+    Model A reproduces the data distribution ($p_A=r$). In model B the
+    decoder does not depend on $z$, so the posterior equals the prior. The
+    log-likelihoods are
+    \[
+        \ell_A=0.8\ln0.4+0.2\ln0.1=\boxed{-1.1935},
+        \qquad
+        \ell_B=0.8\ln0.35+0.2\ln0.15=\boxed{-1.2193}.
+    \]
+    The likelihood prefers model A.
+
+    \item \textbf{Restricted encoder.}\nopagebreak[4]
+    Since $q_\alpha(z\mid x)$ depends on $x$ only through $x_1$, the objective
+    splits into two groups, $\mathcal L_M=\mathcal L_M^{(0)}(\alpha_0)+\mathcal L_M^{(1)}(\alpha_1)$,
+    with
+    \[
+        \mathcal L_M^{(a)}(\alpha_a)=\sum_{x_2}r(a,x_2)\sum_z q_a(z)\log\frac{p(z)\,p_M(a,x_2\mid z)}{q_a(z)},
+        \qquad q_a(1)=\alpha_a,\ q_a(0)=1-\alpha_a .
+    \]
+    The groups share no parameter, so each $\alpha_a$ is optimized on its own.
+    Let $R_a=\sum_{x_2}r(a,x_2)=\tfrac12$. Setting the derivative to zero (the
+    prior terms cancel) gives
+    \[
+        \frac{d\mathcal L_M^{(a)}}{d\alpha_a}=0
+        \iff
+        \log\frac{\alpha_a}{1-\alpha_a}=\sum_{x_2}r(x_2\mid x_1{=}a)\,
+        \log\frac{p_M(a,x_2\mid1)}{p_M(a,x_2\mid0)} .
+    \]
+    This is a maximum: the second derivative is
+    $-R_a/(\alpha_a(1-\alpha_a))<0$, so $\mathcal L_M^{(a)}$ is strictly
+    concave on $(0,1)$ and the stationary point is its unique maximizer.
+
+    \emph{Model B.} The decoder does not depend on $z$, so the right-hand side
+    is $0$ and $\alpha_0^\star=\alpha_1^\star=\tfrac12$. Then $q$ equals the
+    prior and, since $p_B(x\mid z)=p_B(x)$, each term is
+    $\log\frac{p(z)\,p_B(x)}{p(z)}=\log p_B(x)$, so
+    $\mathcal L_B^\star=\ell_B=\boxed{-1.2193}$.
+
+    \emph{Model A.} For $a=0$, $r(x_2\mid x_1{=}0)=(0.8,\,0.2)$, so
+    \[
+        \frac{\alpha_0}{1-\alpha_0}
+        =\Bigl(\tfrac{0.08}{0.72}\Bigr)^{0.8}\Bigl(\tfrac{0.16}{0.04}\Bigr)^{0.2}
+        \approx0.2275
+        \ \Rightarrow\ \alpha_0^\star\approx\boxed{0.1853}.
+    \]
+    For $a=1$, $r(x_2\mid x_1{=}1)=(0.2,\,0.8)$, so
+    \[
+        \frac{\alpha_1}{1-\alpha_1}
+        =\Bigl(\tfrac{0.04}{0.16}\Bigr)^{0.2}\Bigl(\tfrac{0.72}{0.08}\Bigr)^{0.8}
+        \approx\frac{1}{0.2275}
+        \ \Rightarrow\ \alpha_1^\star\approx\boxed{0.8147}.
+    \]
+    \emph{Maximum value.} Let
+    $w_a(z)=\prod_{x_2}\bigl(p(z)\,p_M(a,x_2\mid z)\bigr)^{r(x_2\mid a)}$. The
+    optimum above is $q_a(z)=w_a(z)/(w_a(0)+w_a(1))$, and substituting it
+    into $\mathcal L_M^{(a)}$ gives
+    $\mathcal L_M^{(a)\star}=R_a\log\bigl(w_a(0)+w_a(1)\bigr)$. For model A
+    and $a=0$, $w_0(0)=0.5\cdot0.72^{0.8}\,0.04^{0.2}\approx0.2020$ and
+    $w_0(1)=0.5\cdot0.08^{0.8}\,0.16^{0.2}\approx0.0459$, so
+    $\mathcal L_A^{(0)\star}=0.5\log(0.2479)\approx-0.6974$. The group $a=1$
+    has the same two values $w_1(0)\approx0.0459$ and $w_1(1)\approx0.2020$,
+    hence the same value, and $\mathcal L_A^\star=\boxed{-1.3947}$.
+
+    The restricted ELBO now prefers model B ($-1.2193>-1.3947$), the opposite
+    of the likelihood.
+
+    \item \textbf{Comparing the objectives.}\nopagebreak[4]
+    For one $x$, since $\sum_z q(z\mid x_1)=1$ and
+    $p_M(x)\,p_M(z\mid x)=p(z)\,p_M(x\mid z)$,
+    \[
+        \log p_M(x)-\sum_z q\log\frac{p(z)\,p_M(x\mid z)}{q}
+        =\sum_z q\log\frac{q(z\mid x_1)}{p_M(z\mid x)} .
+    \]
+    Averaging over $r(x)$,
+    \[
+        \boxed{\ell_M-\mathcal L_M(\alpha)
+        =\sum_x r(x)\,\mathrm{KL}\bigl(q_\alpha(z\mid x_1)\,\|\,p_M(z\mid x)\bigr)\ \ge0 .}
+    \]
+    For model B the optimal $q=0.5$ equals the exact posterior, so the gap is
+    $\boxed{0}$. For model A, using $q=0.1853$ for $x_1=0$ and $q=0.8147$ for
+    $x_1=1$ and the posteriors from (a), the KL is $0.0332$ at $(0,0)$ and
+    $(1,1)$ and $0.8731$ at $(0,1)$ and $(1,0)$, so
+    \[
+        \ell_A-\mathcal L_A^\star=0.8(0.0332)+0.2(0.8731)\approx\boxed{0.2012},
+    \]
+    which matches $-1.1935-(-1.3947)$.
+
+    The two criteria do \emph{not} select the same model: the likelihood
+    prefers A, the ELBO prefers B. The ELBO is the likelihood minus the gap,
+    so it also measures how well the encoder can match the posterior. The
+    posterior of A depends on $x_2$ (for $x_1=0$ it is $0.1$ at $x_2=0$ and
+    $0.8$ at $x_2=1$), which the encoder does not see, so A pays a gap of
+    $0.2012$. This is larger than its likelihood advantage over B
+    ($0.0257$), and the ranking flips.
+
+    \item \textbf{Observing the full input.}\nopagebreak[4]
+    Now each $x$ has its own parameter $\beta_x$, so by (c) we can make every
+    KL term $0$ at the same time by choosing the exact posterior,
+    \[
+        \beta_x^\star=p_M(z=1\mid x),
+        \qquad
+        \mathcal L_M^\star=\ell_M .
+    \]
+    For model A, $\beta^\star=(0.1,\,0.8,\,0.2,\,0.9)$ for
+    $(0,0),(0,1),(1,0),(1,1)$ and $\mathcal L_A^\star=\boxed{-1.1935}$. For
+    model B, $\beta^\star=0.5$ for every $x$ and
+    $\mathcal L_B^\star=\boxed{-1.2193}$. The ELBO now prefers A, the same as
+    the likelihood: the gap is $0$ for both models, so the ranking of (b) is
+    corrected.
+
+    A larger encoder that still sees only $x_1$ could not do the same. The
+    values $\alpha_0$ and $\alpha_1$ already cover every possible function of
+    $x_1$, so a bigger network adds nothing. The posterior of A takes
+    different values for the same $x_1$ (for $x_1=0$ it is $0.1$ or $0.8$
+    depending on $x_2$), and a function of $x_1$ cannot match both. The gap of
+    A therefore stays at $0.2012$: the gap comes from the missing input
+    $x_2$, not from the size of the encoder.
+\end{enumerate}
+}
 \end{exercise}
 
 \clearpage
@@ -340,7 +632,77 @@ Use natural logarithms and the convention $0\log 0=0$. Show your derivations and
     \emph{Hint: Find the closed form solution for $D^*$.}
 \end{enumerate}
 
-\Answer{}
+\Answer{
+\leavevmode\par\nopagebreak[4]
+\begin{enumerate}[label=\textbf{3.\arabic*}, leftmargin=*]
+    \item \textbf{(c)} is false. The generator and the discriminator are
+    trained against each other, so their losses keep oscillating and do not
+    necessarily settle to a constant value; the equilibrium where
+    $D=\tfrac12$ everywhere is rarely reached in practice. The other
+    statements are true: $G$ learns the distribution of apple images, it can
+    produce new apple images from new noise, and $D$ gives a high score to
+    images that look like real apples, so it can be used to separate apples
+    from non-apples.
+
+    \item \textbf{(b)}, $J^{(G)}=-\frac1m\sum_{i=1}^m\log D\bigl(G(z^{(i)})\bigr)$.
+    Option (a) is the saturating cost of the minimax game. Options (c) and (d)
+    apply $G$ to the output of $D$, which is not meaningful.
+
+    \item \textbf{(b) Dropout.} A training accuracy of $100\%$ against a test
+    accuracy of $42\%$ is overfitting, so we need a regularization method.
+    Dropout randomly drops hidden units during training, which prevents units
+    from co-adapting. A GAN is a generative model, the sigmoid is an
+    activation function, and RMSprop is an optimizer; none of them is
+    designed to reduce overfitting.
+
+    \item \textbf{(B), the non-saturating cost.} When the discriminator
+    rejects the generated samples confidently, $D(G(z))\approx0$ and the
+    gradient of $\log(1-D(G(z)))$ vanishes, so the generator barely learns.
+    The gradient of $-\log D(G(z))$ stays large in this regime, so training
+    makes progress.
+
+    \item The generator and discriminator losses measure each network
+    \emph{relative to the other}, not an absolute quality. If the
+    discriminator improves at the same pace as the generator, the losses stay
+    about the same, even though the generated images are much better at
+    epoch 100.
+
+    \item \textbf{(a)} Write $V(D)=\mathbb{E}_{p_1}[\log D]+\mathbb{E}_{p_0}[\log(1-D)]$.
+    The optimum is $D^*=f_1/(f_0+f_1)$ (see (b)). With
+    $f_\mu=\tfrac12(f_0+f_1)$ we have $D^*=f_1/(2f_\mu)$ and
+    $1-D^*=f_0/(2f_\mu)$, so
+    \[
+        V(D^*)=\mathbb{E}_{p_1}\Bigl[\log\frac{f_1}{f_\mu}\Bigr]
+        +\mathbb{E}_{p_0}\Bigl[\log\frac{f_0}{f_\mu}\Bigr]-2\log2
+        =\mathrm{KL}(p_1\|\mu)+\mathrm{KL}(p_0\|\mu)-2\log2
+        =2\,\mathrm{JSD}(p_0,p_1)-2\log2 .
+    \]
+    Therefore, with a trained discriminator $D\approx D^*$,
+    \[
+        \boxed{\mathrm{JSD}(p_0,p_1)\approx\log2+\tfrac12\Bigl(\mathbb{E}_{x\sim p_1}[\log D(x)]+\mathbb{E}_{x\sim p_0}[\log(1-D(x))]\Bigr)},
+    \]
+    where the expectations are replaced by averages over samples from $p_1$
+    and $p_0$.
+
+    \item[] \textbf{(b)} We maximize
+    $V(D)=\int\bigl[f_1(x)\log D(x)+f_0(x)\log(1-D(x))\bigr]dx$. The integrand
+    depends on $D$ only through its value at $x$, so the functional derivative
+    is the ordinary derivative of the integrand:
+    \[
+        \frac{f_1(x)}{D(x)}-\frac{f_0(x)}{1-D(x)}=0
+        \ \Longrightarrow\
+        D^*(x)=\frac{f_1(x)}{f_0(x)+f_1(x)} .
+    \]
+    This is a maximum, since the second derivative
+    $-f_1/D^2-f_0/(1-D)^2$ is negative. Then
+    $1-D^*=f_0/(f_0+f_1)$, so $D^*/(1-D^*)=f_1/f_0$, that is
+    \[
+        \boxed{f_1(x)=f_0(x)\,\frac{D^*(x)}{1-D^*(x)}} .
+    \]
+    The common support ensures that $f_0(x)>0$ wherever $f_1(x)>0$, so the
+    ratio is well defined.
+\end{enumerate}
+}
 \end{exercise}
 \clearpage
 \begin{exercise}
@@ -380,7 +742,50 @@ Your review should have the following four sections: Summary, Strengths, Weaknes
     \end{enumerate}
 \end{enumerate}
 
-\Answer{}
+\clearpage
+\Answer{
+\small
+\textbf{Summary.} The paper asks how to learn good visual representations from
+unlabeled images. For each image, SimCLR makes two random augmented views
+(random crop, color distortion, blur) and passes them through a ResNet
+encoder and a small MLP projection head. The NT-Xent contrastive loss pulls
+the two views of the same image together and pushes them away from the other
+images in the batch. After training, the head is dropped and the encoder
+output is used as the representation. Most of the paper is a study of which
+ingredients matter: the augmentations, the projection head, the batch size
+and the training length. With a wide ResNet-50, a linear classifier on the
+frozen features reaches 76.5\% top-1 on ImageNet, the same as a supervised
+ResNet-50, and after fine-tuning on only 1\% of the labels it reaches 85.8\%
+top-5.
+
+\textbf{Strengths.} The method is simple: no memory bank and no special
+architecture, so it is easy to reproduce. The ablations are the most useful
+part to me. The grid of augmentation pairs shows that crop alone or color
+alone works much worse than the two together, because with crops only the
+network can match two views by their color histogram. Adding a nonlinear
+head also improves the features before it by more than 10\%, which is not
+something I would have guessed.
+
+\textbf{Weaknesses.} The best results need batch sizes up to 8192 on TPUs and
+long training, and with small batches there are fewer negatives and the
+accuracy drops, so it is hard to reproduce the main numbers without that
+compute. The augmentations are chosen by hand for natural images, so they
+fix in advance which invariances the representation should have; invariance
+to color is a problem when color is the useful information. The individual
+pieces were already known (the loss comes from CPC/InfoNCE), and the paper
+does not really explain why the projection head helps.
+
+\textbf{Reflections.} The loss is the InfoNCE loss from the self-supervised
+lecture. Like the denoising and contractive autoencoders of Question 1,
+SimCLR looks for a representation that does not change under perturbations of
+the input, but it has no decoder and, unlike VAEs and GANs, it does not model
+$p(x)$. The lecture ends with BYOL and DINO, which remove the negatives and
+so also the need for huge batches. I would like to try SimCLR on
+Fashion-MNIST from the practical part. The images are grayscale, so color
+distortion, the augmentation that matters most in the paper, cannot be used,
+and I am curious which augmentation (for example random erasing or small
+rotations) would play its role there.
+}
 \end{exercise}
 
 \end{document}
