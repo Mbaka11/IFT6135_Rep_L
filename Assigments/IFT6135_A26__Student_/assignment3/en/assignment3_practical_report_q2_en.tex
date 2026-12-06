@@ -1,0 +1,198 @@
+\documentclass[12pt]{article}
+\usepackage[english]{babel}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{fancyhdr}
+\usepackage{graphicx}
+\usepackage{enumerate}
+\usepackage{enumitem}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{bm}
+\usepackage{url}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{booktabs}
+\usepackage{amsthm}
+\usepackage[hidelinks]{hyperref}
+
+% Same layout and Question/Answer structure as the Assignment 2 report.
+\setlength{\parindent}{0cm}
+\addtolength{\oddsidemargin}{-2cm}
+\addtolength{\evensidemargin}{-2cm}
+\setlength{\textwidth}{17.78cm}
+\addtolength{\topmargin}{-2.25cm}
+\setlength{\textheight}{23.24cm}
+\setlength{\headheight}{30pt}
+\addtolength{\parskip}{5mm}
+\pagestyle{fancy}
+\input{../../math_commands.tex}
+
+\newif\ifexercise
+\exercisetrue
+\newif\ifsolution
+\solutiontrue
+\theoremstyle{definition}
+\newtheorem{exercise}{Question}
+\newtheorem{answer}{Answer}
+\newcommand{\Exercise}[1]{\ifexercise#1\fi}
+\definecolor{answer}{rgb}{0.00, 0.12, 0.60}
+\newcommand{\Answer}[1]{%
+  \ifsolution
+    \begingroup
+    \color{answer}
+    \begin{answer}#1\end{answer}
+    \endgroup
+  \fi
+}
+\setlist[enumerate,1]{leftmargin=*, label=\arabic*.}
+\newcommand{\ToComplete}{\textit{[To be completed from notebook outputs.]}}
+\newcommand{\FigurePlaceholder}[1]{%
+  \par\smallskip\noindent
+  \fbox{\parbox[c][2.2cm][c]{0.94\linewidth}{\centering\itshape #1}}
+  \par\smallskip
+}
+\graphicspath{{report-assets/}}
+
+\begin{document}
+\fancyhead{}
+\fancyfoot{}
+\fancyhead[L]{\begin{tabular}[b]{l}
+  IFT6135-A2026 \\
+  Prof: Aishwarya Agrawal
+\end{tabular}}
+\fancyhead[R]{\begin{tabular}[b]{r}
+  Assignment 3 -- Programming Report (Q2) \\
+  Comparing VAEs and GANs on Fashion-MNIST
+\end{tabular}}
+\fancyfoot[C]{\thepage\quad -- Do not distribute --}
+
+\textbf{Due Date: December 7th, 2026 at 11:00 pm}
+
+\textbf{Student name:} Marsel Bakashov\par
+\textbf{Student number:} 20216284\par
+\textbf{Google Colab notebook (executed, publicly accessible):} \url{TODO-add-colab-link}\par
+
+% Report-only skeleton for Q2.3--Q2.7. Q2.1--Q2.2 are graded from the notebook.
+% Insert actual notebook outputs and interpretations; do not invent results.
+% Cite the figure/table numbers printed by the notebook (e.g. Fig. 4, row 2, column 3).
+
+\begin{exercise}[28] \textbf{Comparing VAEs and GANs on Fashion-MNIST (report)}
+\Exercise{
+Answers to the \textbf{Report} bullets of Q2.3 to Q2.7. Images are $28\times28$ grayscale, padded to $32\times32$ and scaled to $[-1,1]$; the latent dimension is $d_z=64$. Both models are unconditional.
+
+\begin{enumerate}[label=\textbf{Q2.\arabic*}, leftmargin=*, start=3]
+\item \textbf{Train and compare the two models (10 pts).}
+The notebook trains a VAE with $\beta=0.01$ and a GAN with \texttt{d\_steps=1} for 60 epochs each, then shows their training curves (Fig.~2) and 36 samples from each model (Figs.~3 and~4). The GAN samples come from an exponential moving average (EMA) of the generator weights; Fig.~2 shows the losses of the generator being trained.
+\begin{itemize}
+\item Which model's samples are more recognizable as clothing? Refer to specific images.
+\item Identify one failure in the VAE samples and one in the GAN samples (give the row and column) and describe each.
+\item Explain why the GAN loss curves alone cannot tell you whether the generated images are good.
+\end{itemize}
+
+\item \textbf{Reconstruction and latent interpolation (6 pts).}
+Fig.~5 shows test images next to their VAE reconstructions $\mathrm{decode}(\mu(x))$. Fig.~6 decodes 9 evenly spaced points between the encodings of two test images from different classes. A GAN has no encoder, so Fig.~7 interpolates between two random latent vectors.
+\begin{itemize}
+\item What do the VAE reconstructions preserve and what do they lose? Use the printed test reconstruction MSE as support.
+\item Compare the two interpolation paths: do the images change smoothly, and are the intermediate images plausible clothing items?
+\end{itemize}
+
+\item \textbf{Fidelity and diversity (6 pts).}
+A classifier trained on real images embeds 256 images per source. Table~2 reports \texttt{mmd2} (lower is closer to real data), \texttt{diversity} (mean feature distance between pairs of images from the source) and \texttt{class\_confident\_frac} (fraction of images classified with probability at least $0.8$). Besides the VAE and GAN, it has four reference rows: \emph{Real vs real}, \emph{Train copies}, \emph{Blurred real} and \emph{Pixel noise}. Fig.~8 shows the predicted-class histograms.
+\begin{itemize}
+\item Compare the VAE and the GAN with the \emph{Real vs real} row on all three columns, and with Fig.~8. Which model is closer to real data in fidelity, and which in diversity?
+\item Give one limitation of these metrics for judging image quality, using one of the reference rows as evidence.
+\end{itemize}
+
+\item \textbf{VAE regularization (3 pts).}
+The notebook trains a second VAE with $\beta=1$ (Fig.~9, Table~3). A latent dimension $j$ is \emph{active} when $\operatorname{Var}_x[\mu_j(x)]>0.01$ on validation images. Because $\mathcal L_{\mathrm{rec}}$ averages over $P$ pixels and $\mathcal L_{\mathrm{KL}}$ over $d_z$ dimensions, $\beta=1$ here is a strong KL weight, not the standard VAE objective.
+\begin{itemize}
+\item Compare $\beta=0.01$ and $\beta=1$ using test reconstruction error, KL per dimension, active dimensions and samples (Fig.~3 vs Fig.~9).
+\item Is there evidence of posterior collapse? Justify with numbers from Table~3.
+\end{itemize}
+
+\item \textbf{GAN discriminator updates (3 pts).}
+The notebook trains a second GAN with \texttt{d\_steps=3}: three discriminator updates per generator update (Fig.~10, Table~4).
+\begin{itemize}
+\item Compare \texttt{d\_steps=1} and \texttt{d\_steps=3} on training time, final losses, samples (Fig.~4 vs Fig.~10) and diversity.
+\item Do the results suggest discriminator dominance, mode collapse, both, or neither? Justify, and explain why the two are not the same thing.
+\end{itemize}
+\end{enumerate}
+}
+\end{exercise}
+
+\clearpage
+\Answer{
+\leavevmode\par
+\begin{enumerate}[label=\textbf{Q2.\arabic*}, leftmargin=*, start=3]
+\item \textbf{Train and compare the two models.}\par
+\FigurePlaceholder{Fig.~2--4 (training curves, VAE samples, GAN samples)}
+\ToComplete
+\begin{itemize}
+\item \textbf{Recognizability:} \ToComplete
+\item \textbf{One failure per model:} VAE: \ToComplete\ GAN: \ToComplete
+\item \textbf{Why GAN losses are not enough:} \ToComplete
+\end{itemize}
+
+\item \textbf{Reconstruction and latent interpolation.}\par
+\FigurePlaceholder{Fig.~5--7 (reconstructions, VAE and GAN interpolations)}
+\ToComplete
+\begin{itemize}
+\item \textbf{Preserved / lost (test MSE = \ToComplete):} \ToComplete
+\item \textbf{Interpolation paths:} \ToComplete
+\end{itemize}
+
+\item \textbf{Fidelity and diversity.}\par
+\begin{center}
+\begin{tabular}{lccc}
+\toprule
+Source & \texttt{mmd2} & \texttt{diversity} & \texttt{class\_confident\_frac} \\
+\midrule
+VAE ($\beta=0.01$) & \ToComplete & \ToComplete & \ToComplete \\
+GAN (\texttt{d\_steps=1}) & \ToComplete & \ToComplete & \ToComplete \\
+Real vs real & \ToComplete & \ToComplete & \ToComplete \\
+\bottomrule
+\end{tabular}
+\end{center}
+\ToComplete
+\begin{itemize}
+\item \textbf{Closer to real (fidelity / diversity):} \ToComplete
+\item \textbf{Limitation of the metrics:} \ToComplete
+\end{itemize}
+
+\item \textbf{VAE regularization.}\par
+\begin{center}
+\begin{tabular}{lcccc}
+\toprule
+ & Test recon.\ error & KL per dim. & Active dims. & \\
+\midrule
+$\beta=0.01$ & \ToComplete & \ToComplete & \ToComplete & \\
+$\beta=1$ & \ToComplete & \ToComplete & \ToComplete & \\
+\bottomrule
+\end{tabular}
+\end{center}
+\ToComplete
+\begin{itemize}
+\item \textbf{Comparison:} \ToComplete
+\item \textbf{Posterior collapse?} \ToComplete
+\end{itemize}
+
+\item \textbf{GAN discriminator updates.}\par
+\begin{center}
+\begin{tabular}{lcccc}
+\toprule
+ & Train time & Final $\mathcal L_D$ & Final $\mathcal L_G$ & \texttt{diversity} \\
+\midrule
+\texttt{d\_steps=1} & \ToComplete & \ToComplete & \ToComplete & \ToComplete \\
+\texttt{d\_steps=3} & \ToComplete & \ToComplete & \ToComplete & \ToComplete \\
+\bottomrule
+\end{tabular}
+\end{center}
+\ToComplete
+\begin{itemize}
+\item \textbf{Comparison:} \ToComplete
+\item \textbf{Discriminator dominance vs mode collapse:} \ToComplete
+\end{itemize}
+\end{enumerate}
+}
+
+\end{document}
