@@ -70,12 +70,13 @@
 
 \textbf{Student name:} Marsel Bakashov\par
 \textbf{Student number:} 20216284\par
-\textbf{Google Colab notebook (executed, publicly accessible):} \url{TODO-add-colab-link}\par
+\textbf{Google Colab notebook (executed, publicly accessible):} \url{https://colab.research.google.com/github/Mbaka11/IFT6135_Rep_L/blob/main/Notes/assignment3/python-code/notebooks/IFT6135_A2026_Q2_fr.ipynb}\par
 
 % Report-only skeleton for Q2.3--Q2.7. Q2.1--Q2.2 are graded from the notebook.
 % Insert actual notebook outputs and interpretations; do not invent results.
 % Cite the figure/table numbers printed by the notebook (e.g. Fig. 4, row 2, column 3).
 
+\setcounter{exercise}{1}\setcounter{answer}{1}
 \begin{exercise}[28] \textbf{Comparing VAEs and GANs on Fashion-MNIST (report)}
 \Exercise{
 Answers to the \textbf{Report} bullets of Q2.3 to Q2.7. Images are $28\times28$ grayscale, padded to $32\times32$ and scaled to $[-1,1]$; the latent dimension is $d_z=64$. Both models are unconditional.
@@ -135,7 +136,7 @@ The notebook trains a second GAN with \texttt{d\_steps=3}: three discriminator u
 {\small Training curves (Fig.~2).}
 \end{center}
 \begin{itemize}
-\item \textbf{Recognizability.} The GAN samples are more recognizable. Its sneakers (Fig.~4, row~2, column~1; row~6, column~3), trousers (row~2, column~2) and T-shirt (row~3, column~5) have sharp edges and visible details, like the real images of Fig.~1. The VAE samples have the right overall shapes, for example the sneaker (Fig.~3, row~1, column~1) and the trousers (row~5, column~1), but almost every image is blurry and has lost its texture, so a sweater, a shirt and a dress are hard to tell apart.
+\item \textbf{Recognizability.} The GAN samples are more recognizable. Its sneakers (Fig.~4, row~2, column~1; row~6, column~3), trousers (row~2, column~2) and T-shirt (row~3, column~5) have sharp edges and visible details, like real Fashion-MNIST images. The VAE samples have the right overall shapes, for example the sneaker (Fig.~3, row~1, column~1) and the trousers (row~5, column~1), but almost every image is blurry and has lost its texture, so a sweater, a shirt and a dress are hard to tell apart.
 \item \textbf{One failure per model.} VAE: Fig.~3, row~1, column~5 is a dark, shapeless smudge with no clear class, and row~4, column~3 is a dark, messy shape that does not match any single class. The squared-error loss rewards the average of the images that fit a code, which gives blur, and some samples from $\mathcal N(0,I)$ fall between the codes of different classes. GAN: Fig.~4, row~6, column~5 is a sneaker covered with a noisy, cluttered texture, and row~6, column~2 has a small stray horizontal dash next to the trousers. These are local artifacts: the details are sharp but not always consistent.
 \item \textbf{Why the GAN losses are not enough.} In Fig.~2, from epoch 10 to epoch 60, the discriminator loss goes from 1.02 to 0.56 and the generator loss from 1.16 to 2.12, and neither curve tells us how good the images are. Each loss is measured against the other player. A generator loss that rises can mean that the discriminator got better, not that the images got worse. There is no fixed objective that decreases when the samples improve, as there is for the VAE reconstruction curve. The curves are also those of the generator being trained, while Figs.~3 and~4 come from its EMA copy. To judge the images we have to look at them or use an external measure such as Table~2.
 \end{itemize}
@@ -184,36 +185,40 @@ Pixel noise & 2.9670 & 0.0907 & 0.4492 \\
 
 \item \textbf{VAE regularization.}\par
 \begin{center}
-\begin{tabular}{lcccc}
+\begin{tabular}{lccccc}
 \toprule
- & Test recon.\ error & KL per dim. & Active dims. & \\
+ & \texttt{test\_recon\_mse} & \texttt{kl\_per\_dim} & \texttt{active\_dims} & \texttt{mmd2} & \texttt{diversity} \\
 \midrule
-$\beta=0.01$ & \ToComplete & \ToComplete & \ToComplete & \\
-$\beta=1$ & \ToComplete & \ToComplete & \ToComplete & \\
+$\beta=0.01$ & 0.0173 & 0.9739 & 64 & 0.3428 & 0.4270 \\
+$\beta=1$ & 0.0770 & 0.0544 & 4 & 0.7473 & 0.4332 \\
 \bottomrule
-\end{tabular}
+\end{tabular}\\[1mm]
+{\small Table~3.}\\[3mm]
+\includegraphics[width=0.55\linewidth]{q2_fig09_vae_beta1.png}\\
+{\small Samples of the VAE with $\beta=1$ (Fig.~9).}
 \end{center}
-\ToComplete
 \begin{itemize}
-\item \textbf{Comparison:} \ToComplete
-\item \textbf{Posterior collapse?} \ToComplete
+\item \textbf{Comparison.} Since $\mathcal L_{\mathrm{rec}}$ is averaged over 1024 pixels and $\mathcal L_{\mathrm{KL}}$ over 64 dimensions, $\beta=1$ weighs the KL term strongly here (the loss times $P$ is $\sum_p(x_p-\hat x_p)^2+16\beta D_{\mathrm{KL}}$), so the encoder is pushed to stay close to the prior $\mathcal N(0,I)$. The KL per dimension falls from 0.97 to 0.054 and the test reconstruction error is over four times larger (0.077 against 0.017). The samples of Fig.~9 are blurrier and greyer than those of Fig.~3, and the same few shapes come back many times: long-sleeved tops, shoes and trousers. Fig.~3 contains a wider mix of T-shirts, dresses, skirts and bags. The \texttt{mmd2} is more than twice as large (0.75 against 0.34), so the samples are further from real images. The \texttt{diversity} score hardly changes (0.433 against 0.427), so it seems to miss the loss of variety visible in Fig.~9.
+\item \textbf{Posterior collapse?} There is evidence of a partial collapse. Only 4 of the 64 latent dimensions are active for $\beta=1$, against all 64 for $\beta=0.01$, so in 60 dimensions the encoder output barely depends on the input. The total KL is about $64\times0.0544\approx3.5$ nats per image, so the model can transmit at most about 3.5 nats about each image, which is consistent with the worse reconstructions. The collapse is not complete: the 4 remaining dimensions still let the model produce different classes (shoes, tops, trousers), and this is why the samples are not all identical.
 \end{itemize}
 
 \item \textbf{GAN discriminator updates.}\par
 \begin{center}
-\begin{tabular}{lcccc}
+\begin{tabular}{lccccc}
 \toprule
- & Train time & Final $\mathcal L_D$ & Final $\mathcal L_G$ & \texttt{diversity} \\
+ & \texttt{seconds} & \texttt{d\_loss} & \texttt{g\_loss} & \texttt{mmd2} & \texttt{diversity} \\
 \midrule
-\texttt{d\_steps=1} & \ToComplete & \ToComplete & \ToComplete & \ToComplete \\
-\texttt{d\_steps=3} & \ToComplete & \ToComplete & \ToComplete & \ToComplete \\
+\texttt{d\_steps=1} & 557.6 & 0.5575 & 2.1152 & 0.0252 & 0.5273 \\
+\texttt{d\_steps=3} & 731.9 & 0.1448 & 4.9782 & 0.0426 & 0.5298 \\
 \bottomrule
-\end{tabular}
+\end{tabular}\\[1mm]
+{\small Table~4.}\\[3mm]
+\includegraphics[width=0.55\linewidth]{q2_fig10_gan_d3.png}\\
+{\small Samples of the GAN with \texttt{d\_steps=3} (Fig.~10).}
 \end{center}
-\ToComplete
 \begin{itemize}
-\item \textbf{Comparison:} \ToComplete
-\item \textbf{Discriminator dominance vs mode collapse:} \ToComplete
+\item \textbf{Comparison.} With three discriminator updates the training takes 732~s instead of 558~s, about 31\% longer and not three times longer, partly because the generator update is not repeated. The final losses are very different: $\mathcal L_D$ falls from 0.56 to 0.14 and $\mathcal L_G$ rises from 2.1 to 5.0. The samples of Fig.~10 are about as good as those of Fig.~4: they are sharp and recognizable (sneakers, trousers, dresses, boots), with a few noisy ones such as row~5, column~1 and row~4, column~6. The \texttt{diversity} is the same (0.530 against 0.527). The \texttt{mmd2} is slightly worse (0.043 against 0.025), but it is still far below the VAE (0.34) and the difference is small.
+\item \textbf{Discriminator dominance or mode collapse?} The results suggest discriminator dominance, but not mode collapse. The discriminator wins easily: its loss is low (0.14) and the generator loss ends at 5.0, more than twice its value for \texttt{d\_steps=1} (Table~4). The baseline already went in this direction (Fig.~2, where $\mathcal L_D$ goes down and $\mathcal L_G$ goes up), and three updates make it stronger. In the 36 samples of Fig.~10 and in the diversity score there is no sign of mode collapse: the images show many different items and the diversity did not drop. The two are different problems. Dominance is about the balance between the two players: the discriminator is so good that the generator loss is large. Mode collapse is about the outputs of the generator: it produces only a few kinds of images, whatever the noise. A generator can face a strong discriminator and still cover all the classes, as here, or collapse even when the losses look balanced.
 \end{itemize}
 \end{enumerate}
 }
